@@ -631,13 +631,13 @@ class _ColoringPreviewScreenState extends State<ColoringPreviewScreen>
                 ratingStars: _finishRating,
                 earnedStars: _earnedStars,
                 fallbackSubtitle: t.levelComplete,
+                primaryAction: LevelCompleteActionButton(
+                  icon: Icons.extension_rounded,
+                  label: t.playColoredAsPuzzle,
+                  prominent: true,
+                  onPressed: () => unawaited(_playAsPuzzle()),
+                ),
                 actions: [
-                  LevelCompleteActionButton(
-                    icon: Icons.extension_rounded,
-                    label: t.playColoredAsPuzzle,
-                    prominent: true,
-                    onPressed: () => unawaited(_playAsPuzzle()),
-                  ),
                   LevelCompleteActionButton(
                     icon: Icons.download_rounded,
                     label: t.photos,

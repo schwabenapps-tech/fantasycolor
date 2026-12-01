@@ -24,7 +24,7 @@ class RemotePackService extends ChangeNotifier {
   static const _prefsNewSince = 'remote_packs_new_since_json';
 
   /// Wie [EventTags.newBadgeDuration] — hier lokal, um Zyklen zu vermeiden.
-  static const newBadgeDuration = Duration(days: 14);
+  static const newBadgeDuration = Duration(days: 7);
 
   bool _syncing = false;
   bool get isSyncing => _syncing;

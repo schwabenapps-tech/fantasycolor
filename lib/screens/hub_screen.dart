@@ -1426,7 +1426,7 @@ class _HomeTabState extends State<_HomeTab> {
     };
 
     // Event-Motive und Advent-Geschenke gehören nicht unter „Neu“ —
-    // nur echte New-Badges (max. 14 Tage), nie dauerhaft.
+    // nur echte New-Badges (max. 7 Tage), nie dauerhaft.
     final taggedNewColoring = allColoring
         .where((p) => tags.isNewColoring(p.id) && !eventPageIds.contains(p.id))
         .toList();
@@ -1716,6 +1716,13 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
+bool _isAdventGiftPage(String id, FavoriteKind kind) {
+  final advent = AdventService.instance;
+  return kind == FavoriteKind.puzzle
+      ? advent.isConfiguredPuzzle(id)
+      : advent.isConfiguredColoring(id);
+}
+
 class _HomeRecentRow extends StatelessWidget {
   const _HomeRecentRow({
     required this.items,
@@ -1766,6 +1773,7 @@ class _HomeRecentRow extends StatelessWidget {
               page: page,
               isHalloween: isHalloween(page.id, kind),
               isNew: isNew(page.id, kind),
+              isAdventGift: _isAdventGiftPage(page.id, kind),
               showFavoriteButton: true,
               showPreviewButton: kind == FavoriteKind.puzzle,
               favoriteKind: kind,
@@ -1856,6 +1864,7 @@ class _HomeRow extends StatelessWidget {
                   page: page,
                   isHalloween: isHalloween(page.id),
                   isNew: isNew(page.id),
+                  isAdventGift: _isAdventGiftPage(page.id, favoriteKind),
                   showFavoriteButton: true,
                   showPreviewButton: showPreviewButton,
                   favoriteKind: favoriteKind,

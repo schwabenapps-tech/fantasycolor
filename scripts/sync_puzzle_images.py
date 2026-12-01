@@ -232,7 +232,7 @@ def main() -> int:
     for nid in uniq:
         since[str(nid)] = today
     valid = {page_id(name) for name in wanted}
-    cutoff = date.today() - timedelta(days=30)
+    cutoff = date.today() - timedelta(days=7)
     pruned: dict[str, str] = {}
     for k, v in since.items():
         if k not in valid:

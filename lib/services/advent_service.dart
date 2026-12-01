@@ -216,11 +216,22 @@ class AdventService extends ChangeNotifier {
   bool isConfiguredColoring(String id) => configuredColoringIds.contains(id);
   bool isConfiguredPuzzle(String id) => configuredPuzzleIds.contains(id);
 
-  /// Kalender-Ausmalbilder: bis zum Geschenk nicht im Home/Event-Hub.
-  /// Ab 26.12. (nach Kalender) wieder sichtbar — dann Sternen-Sperre.
+  /// Advent-Kalender-Motive: bis zum Türchen/Geschenk nur im Kalender.
+  /// Nach Unlock → Home/Event ganz vorne (Unlock-Zeit). Ab 26.12. ohnehin sichtbar.
   bool isHiddenAdventColoringGift(String id, {DateTime? now}) {
     if (!isConfiguredColoring(id)) return false;
     if (_unlockedColoring.contains(id)) return false;
+    return _isAdventCalendarExclusivePeriod(now);
+  }
+
+  /// Wie [isHiddenAdventColoringGift], für Puzzle-Türchen / 1.-Advent-Puzzle.
+  bool isHiddenAdventPuzzleGift(String id, {DateTime? now}) {
+    if (!isConfiguredPuzzle(id)) return false;
+    if (_unlockedPuzzle.contains(id)) return false;
+    return _isAdventCalendarExclusivePeriod(now);
+  }
+
+  bool _isAdventCalendarExclusivePeriod([DateTime? now]) {
     final n = _effectiveNow(now);
     if (n.month == 12 && n.day >= 26) return false;
     if (n.month == 1) return false;

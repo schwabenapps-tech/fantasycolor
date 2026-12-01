@@ -334,32 +334,22 @@ def _merge_event_tags(
     if featured_puzzle is not None:
         data["featured_puzzle"] = featured_puzzle
 
-    # Neu-Badge-Daten: nur frisch syncte IDs bekommen „heute“.
-    # Event-Motive (winter/halloween/…) nie unter Home-„Neu“.
+    # Neu-Badge / Sortierung: frisch syncte IDs (inkl. Event) bekommen „heute“,
+    # damit sie in Merry-Christmas-/Event-Reihen ganz vorne stehen.
     if new_since_key is not None:
         since_raw = data.get(new_since_key)
         since: dict[str, str] = {}
         if isinstance(since_raw, dict):
             since = {str(k): str(v) for k, v in since_raw.items()}
         today = date.today().isoformat()
-        event_ids = _all_event_content_ids(
-            data,
-            coloring=new_since_key.endswith("coloring"),
-        )
         for nid in new_ids or []:
-            sid = str(nid)
-            if sid in event_ids:
-                since.pop(sid, None)
-                continue
-            since[sid] = today
+            since[str(nid)] = today
         if valid_ids is not None:
             since = {k: v for k, v in since.items() if k in valid_ids}
         # Älter als Badge-Fenster (+ Puffer) aus JSON räumen.
-        cutoff = date.today() - timedelta(days=14)
+        cutoff = date.today() - timedelta(days=7)
         pruned: dict[str, str] = {}
         for k, v in since.items():
-            if k in event_ids:
-                continue
             try:
                 d = datetime.strptime(v[:10], "%Y-%m-%d").date()
             except ValueError:

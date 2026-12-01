@@ -38,7 +38,7 @@ python3 scripts/upload_r2_pack.py \
 
 ### Ausmalbilder nachliefern (mit Sternen-Sperre)
 
-Ausmalbilder dauern länger — neue Dateien später hochladen. Die App liest aus dem Manifest, was **neu** ist (14 Tage Badge, außer Event-Packs) und ob Motive **gesperrt** oder **frei** sind:
+Ausmalbilder dauern länger — neue Dateien später hochladen. Die App liest aus dem Manifest, was **neu** ist (7 Tage Badge, außer Event-Packs) und ob Motive **gesperrt** oder **frei** sind:
 
 ```bash
 python3 scripts/upload_r2_pack.py \

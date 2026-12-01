@@ -21,8 +21,8 @@ class EventTags {
     required this.newSincePuzzle,
   });
 
-  /// „NEW“-Badge verschwindet nach zwei Wochen.
-  static const newBadgeDuration = Duration(days: 14);
+  /// „NEW“-Badge verschwindet nach einer Woche.
+  static const newBadgeDuration = Duration(days: 7);
 
   final List<ContentEvent> events;
   final Set<String> halloweenColoring;
@@ -96,17 +96,14 @@ class EventTags {
   bool isFeaturedPuzzle(String id) => featuredPuzzle.contains(id);
 
   bool isNewColoring(String id, {DateTime? now}) {
-    // Frisch geschenktes Advent-Ausmalbild: NEW in Event-/Home-Liste.
+    // Frisch geschenkt / frisch eingebaut / Remote → NEW (auch Event-Reihen).
     if (_isRecentlyUnlockedAdvent(id, coloring: true, now: now)) return true;
-    // Sonstige Event-Motive (z. B. Merry Christmas) nie unter „Neu“.
-    if (isEventPage(id, coloring: true)) return false;
     return _isNew(newSinceColoring[id], now: now) ||
         RemotePackService.instance.isNewPage(id, now: now);
   }
 
   bool isNewPuzzle(String id, {DateTime? now}) {
     if (_isRecentlyUnlockedAdvent(id, coloring: false, now: now)) return true;
-    if (isEventPage(id, coloring: false)) return false;
     return _isNew(newSincePuzzle[id], now: now) ||
         RemotePackService.instance.isNewPage(id, now: now);
   }
@@ -290,8 +287,6 @@ class EventTags {
     final silvesterOpen = StickerCollectionStore.silvesterPackRevealedCached;
     final silvesterColoringIds =
         RemotePackService.instance.silvesterGiftColoringIds();
-    final firstAdventPuzzleOpen =
-        AdventService.instance.isFirstAdventPuzzleUnlocked;
     final advent = AdventService.instance;
     for (final event in allEvents()) {
       if (event.isUpcoming()) continue;
@@ -302,20 +297,24 @@ class EventTags {
             if (coloring
                 ? (!advent.isHiddenAdventColoringGift(id) &&
                     (!silvesterColoringIds.contains(id) || silvesterOpen))
-                : ((!AdventService.isSilvesterPuzzle(id) || silvesterOpen) &&
-                    (!AdventService.isFirstAdventPuzzle(id) ||
-                        firstAdventPuzzleOpen)))
+                : (!advent.isHiddenAdventPuzzleGift(id) &&
+                    (!AdventService.isSilvesterPuzzle(id) || silvesterOpen)))
               byId[id]!,
       ];
       if (eventPages.isEmpty) continue;
       for (final p in eventPages) {
         claimed.add(p.id);
       }
-      // Versteckte Kalender-/Silvester-Ausmalbilder nicht in der Standard-Galerie.
-      if (coloring) {
-        for (final id in ids) {
+      // Advent-/Silvester-Geschenke nicht in der Standard-Galerie leaken.
+      for (final id in ids) {
+        if (coloring) {
           if (advent.isHiddenAdventColoringGift(id)) claimed.add(id);
           if (!silvesterOpen && silvesterColoringIds.contains(id)) {
+            claimed.add(id);
+          }
+        } else {
+          if (advent.isHiddenAdventPuzzleGift(id)) claimed.add(id);
+          if (!silvesterOpen && AdventService.isSilvesterPuzzle(id)) {
             claimed.add(id);
           }
         }
@@ -336,15 +335,22 @@ class EventTags {
     }
 
     final featuredOrder = coloring ? featuredColoring : featuredPuzzle;
-    // Silvester-/1.-Advent-Puzzles nicht in der Standard-Galerie, bis freigeschaltet.
+    // Silvester-/Advent-Geschenke nicht in der Standard-Galerie leaken.
     if (!coloring && !silvesterOpen) {
       claimed.addAll(AdventService.silvesterPuzzleIds);
     }
     if (coloring && !silvesterOpen) {
       claimed.addAll(silvesterColoringIds);
     }
-    if (!coloring && !firstAdventPuzzleOpen) {
-      claimed.add(AdventService.firstAdventPuzzleId);
+    if (!coloring) {
+      claimed.addAll(
+        advent.configuredPuzzleIds.where(advent.isHiddenAdventPuzzleGift),
+      );
+    }
+    if (coloring) {
+      claimed.addAll(
+        advent.configuredColoringIds.where(advent.isHiddenAdventColoringGift),
+      );
     }
     final restIds = byId.keys.where((id) => !claimed.contains(id)).toList();
 
@@ -425,18 +431,16 @@ class EventTags {
     Random? random,
     bool coloring = true,
   }) {
+    // Advent-Geschenke hier NICHT ausfiltern — Kalender/Reveal braucht die Pages
+    // vor dem Unlock. Home/Event blendet sie in [buildCatalog] aus.
     final silvesterOpen = StickerCollectionStore.silvesterPackRevealedCached;
     final silvesterColoringIds =
         RemotePackService.instance.silvesterGiftColoringIds();
-    final firstAdventPuzzleOpen =
-        AdventService.instance.isFirstAdventPuzzleUnlocked;
     final filtered = [
       for (final p in pages)
         if (coloring
             ? (silvesterOpen || !silvesterColoringIds.contains(p.id))
-            : ((!AdventService.isSilvesterPuzzle(p.id) || silvesterOpen) &&
-                (!AdventService.isFirstAdventPuzzle(p.id) ||
-                    firstAdventPuzzleOpen)))
+            : (!AdventService.isSilvesterPuzzle(p.id) || silvesterOpen))
           p,
     ];
     final byId = {for (final p in filtered) p.id: p};

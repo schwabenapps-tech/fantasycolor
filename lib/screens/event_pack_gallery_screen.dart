@@ -266,6 +266,7 @@ class GalleryPageTile extends StatelessWidget {
     required this.isHalloween,
     required this.isNew,
     required this.onTap,
+    this.isAdventGift = false,
     this.compact = false,
     this.showPreviewButton = false,
     this.favoriteKind = FavoriteKind.coloring,
@@ -276,9 +277,13 @@ class GalleryPageTile extends StatelessWidget {
     this.softShadow = false,
   });
 
+  static const adventGiftBadgeAsset = 'assets/images/advent_menu_button.png';
+
   final ColoringPage page;
   final bool isHalloween;
   final bool isNew;
+  /// Advent-Kalender-Geschenk — Kugel-Badge (nur Home setzt das).
+  final bool isAdventGift;
   final bool compact;
   final bool showPreviewButton;
   final FavoriteKind favoriteKind;
@@ -367,6 +372,9 @@ class GalleryPageTile extends StatelessWidget {
     final starSize = compact ? 34.0 : 42.0;
     final inset = compact ? 8.0 : 12.0;
     final previewSize = compact ? 34.0 : 40.0;
+    final adventBadgeSize = compact ? 40.0 : 52.0;
+    final newBadgeLeft =
+        isAdventGift ? inset + adventBadgeSize * 0.62 : inset;
 
     return Stack(
       fit: StackFit.expand,
@@ -375,9 +383,26 @@ class GalleryPageTile extends StatelessWidget {
         Positioned.fill(
           child: GestureDetector(onTap: onTap, child: framed),
         ),
+        if (isAdventGift)
+          Positioned(
+            left: inset - 4,
+            top: inset - 6,
+            child: IgnorePointer(
+              child: Image.asset(
+                adventGiftBadgeAsset,
+                width: adventBadgeSize,
+                height: adventBadgeSize,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.medium,
+                cacheWidth: (adventBadgeSize *
+                        MediaQuery.devicePixelRatioOf(context))
+                    .round(),
+              ),
+            ),
+          ),
         if (isNew)
           Positioned(
-            left: inset,
+            left: newBadgeLeft,
             top: inset,
             child: const NewBadge(),
           ),
