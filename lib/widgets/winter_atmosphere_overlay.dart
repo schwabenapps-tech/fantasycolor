@@ -22,6 +22,8 @@ class WinterHubBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final winter = AdventService.isWinterHubUi();
+    final size = MediaQuery.sizeOf(context);
+    final dpr = MediaQuery.devicePixelRatioOf(context);
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -29,6 +31,8 @@ class WinterHubBackdrop extends StatelessWidget {
           winter ? winterAsset : fallbackAsset,
           fit: BoxFit.cover,
           alignment: Alignment.center,
+          cacheWidth: (size.width * dpr).round(),
+          cacheHeight: (size.height * dpr).round(),
         ),
         if (winter) const WinterAtmosphereOverlay(),
       ],
@@ -37,6 +41,8 @@ class WinterHubBackdrop extends StatelessWidget {
 }
 
 /// Leichter Frost-Rand + Schneeflocken (Winter-Hub / Advent).
+///
+/// Schnee läuft über [CustomPainter.repaint] — kein `setState` / kein Hub-Rebuild.
 class WinterAtmosphereOverlay extends StatefulWidget {
   const WinterAtmosphereOverlay({
     super.key,
@@ -56,7 +62,12 @@ class _WinterAtmosphereOverlayState extends State<WinterAtmosphereOverlay>
     with SingleTickerProviderStateMixin {
   late final Ticker _ticker;
   late final List<_Snowflake> _flakes;
+  final ValueNotifier<int> _tick = ValueNotifier<int>(0);
   Duration _last = Duration.zero;
+  Duration _accum = Duration.zero;
+
+  /// ~30 FPS reichen für Schnee — halb so viele Repaints.
+  static const _minFrame = Duration(milliseconds: 33);
 
   @override
   void initState() {
@@ -79,9 +90,14 @@ class _WinterAtmosphereOverlayState extends State<WinterAtmosphereOverlay>
         ? 0.016
         : (elapsed - _last).inMicroseconds / 1e6;
     _last = elapsed;
+    _accum += Duration(microseconds: (dt * 1e6).round());
+    if (_accum < _minFrame) return;
+    final step = _accum.inMicroseconds / 1e6;
+    _accum = Duration.zero;
+
     for (final f in _flakes) {
-      f.y += f.speed * dt;
-      f.x += f.drift * dt;
+      f.y += f.speed * step;
+      f.x += f.drift * step;
       if (f.y > 1.05) {
         f.y = -0.05;
         f.x = math.Random().nextDouble();
@@ -89,28 +105,34 @@ class _WinterAtmosphereOverlayState extends State<WinterAtmosphereOverlay>
       if (f.x < -0.05) f.x = 1.05;
       if (f.x > 1.05) f.x = -0.05;
     }
-    if (mounted) setState(() {});
+    _tick.value++;
   }
 
   @override
   void dispose() {
     _ticker.dispose();
+    _tick.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          CustomPaint(
-            painter: _FrostPainter(opacity: widget.frostOpacity),
-          ),
-          CustomPaint(
-            painter: _SnowPainter(_flakes),
-          ),
-        ],
+      child: RepaintBoundary(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Frost ist statisch — eigener Layer, kein Mitzeichnen mit Schnee.
+            RepaintBoundary(
+              child: CustomPaint(
+                painter: _FrostPainter(opacity: widget.frostOpacity),
+              ),
+            ),
+            CustomPaint(
+              painter: _SnowPainter(_flakes, repaint: _tick),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -174,7 +196,8 @@ class _FrostPainter extends CustomPainter {
 }
 
 class _SnowPainter extends CustomPainter {
-  _SnowPainter(this.flakes);
+  _SnowPainter(this.flakes, {required Listenable repaint})
+      : super(repaint: repaint);
 
   final List<_Snowflake> flakes;
 
@@ -191,5 +214,5 @@ class _SnowPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _SnowPainter oldDelegate) => true;
+  bool shouldRepaint(covariant _SnowPainter oldDelegate) => false;
 }

@@ -12,8 +12,7 @@ import 'consent_service.dart';
 /// Während des Malens/Puzzles: **keine** Werbung.
 ///
 /// Timing:
-/// - Jedes Verlassen von Malen/Pixel/Puzzle (Zurück **oder** nach Done)
-/// - Pixel-Modus freischalten: **einmalig**
+/// - Jedes Verlassen von Malen/Puzzle (Zurück **oder** nach Done)
 /// - Jede Druckvorlage öffnen: **einmalig** (vor Preview)
 /// - Jedes Motiv des letzten Events: **jedes Öffnen** mit Werbung
 ///
@@ -120,11 +119,11 @@ class AdsService {
     }
   }
 
-  /// Ausmalen/Pixel ohne Done-Feier verlassen (Zurück) — jedes Mal.
+  /// Ausmalen ohne Done-Feier verlassen (Zurück) — jedes Mal.
   static Future<void> showColoringLeaveInterstitial() =>
       _showLeaveOrFinishInterstitial();
 
-  /// Nach der Ausmalen-/Pixel-Feier („Done“ / „As puzzle“) — jedes Mal.
+  /// Nach der Ausmalen-Feier („Done“ / „As puzzle“) — jedes Mal.
   static Future<void> showColoringFinishChoiceInterstitial() =>
       _showLeaveOrFinishInterstitial();
 

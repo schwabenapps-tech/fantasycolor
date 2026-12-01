@@ -7,15 +7,12 @@ import 'package:provider/provider.dart';
 import '../data/paint_catalog.dart';
 import '../l10n/app_strings.dart';
 import '../models/coloring_page.dart';
-import '../painting/colored_png_probe.dart';
 import '../painting/coloring_bitmap.dart';
 import '../providers/coloring_progress_store.dart';
 import '../providers/coloring_session.dart';
 import '../providers/coloring_sticker_placements_store.dart';
 import '../providers/favorites_store.dart';
 import '../providers/feedback_survey_store.dart';
-import '../providers/pixel_progress_store.dart';
-import '../providers/pixel_ready_store.dart';
 import '../providers/recent_content_store.dart';
 import '../providers/star_wallet_store.dart';
 import '../providers/sticker_collection_store.dart';
@@ -172,16 +169,11 @@ class _ColoringPreviewScreenState extends State<ColoringPreviewScreen>
     final progress = context.read<ColoringProgressStore>();
     final stickers = context.read<StickerCollectionStore>();
     final placements = context.read<ColoringStickerPlacementsStore>();
-    final pixelReady = context.read<PixelReadyStore>();
-    final pixelProgress = context.read<PixelProgressStore>();
     final wallet = context.read<StarWalletStore>();
     await progress.clearProgress(widget.page.id);
     await stickers.clearColoringRewarded(widget.page.id);
     await placements.setPlacements(widget.page.id, const []);
     await stickers.clearTempUnlocksForPage(widget.page.id);
-    // Weiß nach Recycle → nicht weiter in Dot Art anbieten.
-    await pixelReady.revokeReady(widget.page.id);
-    await pixelProgress.clearProgress(widget.page.id);
     await wallet.clearColoringRating(widget.page.id);
   }
 
@@ -314,7 +306,7 @@ class _ColoringPreviewScreenState extends State<ColoringPreviewScreen>
     final quest = context.read<DailyQuestService>();
     final isDaily = quest.isTodaysQuestTarget(widget.page.id, coloring: true);
     var gained = 0;
-    // Daily: Rating speichern (für Pixelart), aber keine Währungs-Sterne.
+    // Daily: Rating speichern, aber keine Währungs-Sterne.
     if (isDaily) {
       await wallet.recordColoringRating(widget.page.id, rating);
     } else {
@@ -328,18 +320,6 @@ class _ColoringPreviewScreenState extends State<ColoringPreviewScreen>
     // Temp-Sticker-Freischaltungen enden mit Done (Besitz unverändert).
     await stickers.clearTempUnlocksForPage(widget.page.id);
 
-    // Daily-fertig ODER 3★ / ~100 % → Pixelart-Galerie (wiederverwendbar).
-    // Zusätzlich PNG-Probe: kein ready ohne echte Füllfarbe (Dot-Art-Gate).
-    if (isDaily ||
-        _session.starRating >= 3 ||
-        _session.isFullyComplete) {
-      final png = _finishedPng;
-      if (png != null && await ColoredPngProbe.hasFillColors(png)) {
-        if (!mounted) return;
-        final pixelReady = context.read<PixelReadyStore>();
-        await pixelReady.markReady(widget.page.id);
-      }
-    }
     if (_session.isFullyComplete) {
       if (!mounted) return;
       if (stickers.canRewardColoring(widget.page.id)) {
@@ -445,16 +425,10 @@ class _ColoringPreviewScreenState extends State<ColoringPreviewScreen>
     _session.resetAll();
     final progress = context.read<ColoringProgressStore>();
     final stickers = context.read<StickerCollectionStore>();
-    final pixelReady = context.read<PixelReadyStore>();
-    final pixelProgress = context.read<PixelProgressStore>();
     final wallet = context.read<StarWalletStore>();
     await progress.clearProgress(widget.page.id);
     // Nach Reset darf beim erneuten Fertigstellen wieder ein Sticker verdient werden.
     await stickers.clearColoringRewarded(widget.page.id);
-    // Ausmalbild wieder weiß → Dot-Art-Freischaltung + Dot-Fortschritt weg.
-    await pixelReady.revokeReady(widget.page.id);
-    await pixelProgress.clearProgress(widget.page.id);
-    // Stales Wallet-Rating sonst → syncFromCompletedColoring markiert wieder ready.
     await wallet.clearColoringRating(widget.page.id);
   }
 

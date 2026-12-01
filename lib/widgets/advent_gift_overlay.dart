@@ -237,6 +237,8 @@ class _AdventGiftOverlayState extends State<AdventGiftOverlay>
           title: t.adventRewardSticker,
         );
       case AdventRewardType.coloring:
+        // Sofort in AdventService + Wallet — sonst bleibt Hub-Event-Filter versteckt.
+        await AdventService.instance.unlockColoring(gift.id!);
         await wallet.grantUnlock(gift.id!, FavoriteKind.coloring);
         return (
           reward: AdventReward(
@@ -248,6 +250,7 @@ class _AdventGiftOverlayState extends State<AdventGiftOverlay>
           title: t.adventRewardColoring,
         );
       case AdventRewardType.puzzle:
+        await AdventService.instance.unlockPuzzle(gift.id!);
         await wallet.grantUnlock(gift.id!, FavoriteKind.puzzle);
         return (
           reward: AdventReward(

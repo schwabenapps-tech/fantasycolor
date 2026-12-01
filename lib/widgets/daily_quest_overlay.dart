@@ -7,17 +7,11 @@ import '../data/coloring_pages_loader.dart';
 import '../data/puzzle_images_loader.dart';
 import '../l10n/app_strings.dart';
 import '../models/coloring_page.dart';
-import '../models/pixel_puzzle.dart';
 import '../models/puzzle_settings.dart';
-import '../painting/colored_png_probe.dart';
-import '../providers/coloring_progress_store.dart';
 import '../providers/favorites_store.dart';
-import '../providers/pixel_progress_store.dart';
-import '../providers/pixel_ready_store.dart';
 import '../providers/star_wallet_store.dart';
 import '../screens/advent_calendar_screen.dart';
 import '../screens/coloring_preview_screen.dart';
-import '../screens/pixel_paint_screen.dart';
 import '../screens/puzzle_screen.dart';
 import '../services/daily_quest_service.dart';
 import '../utils/app_page_route.dart';
@@ -107,43 +101,6 @@ class _DailyQuestDialogState extends State<_DailyQuestDialog> {
             page: page,
             // Recolor: Farben-Zurückzieh-Animation, dann blanke Vorlage.
             recycleReset: task.isRecolor,
-          ),
-        ),
-      );
-      return;
-    }
-
-    if (task.isPixel || task.isPixelThreeStar) {
-      final progress = ctx.read<ColoringProgressStore>();
-      final pixelStore = ctx.read<PixelProgressStore>();
-      final readyStore = ctx.read<PixelReadyStore>();
-      final colored = await progress.loadProgressBytes(page.id);
-      if (colored == null || !await ColoredPngProbe.hasFillColors(colored)) {
-        if (!ctx.mounted) return;
-        final wallet = ctx.read<StarWalletStore>();
-        await readyStore.revokeReady(page.id);
-        await pixelStore.clearProgress(page.id);
-        await wallet.clearColoringRating(page.id);
-        if (!ctx.mounted) return;
-        ScaffoldMessenger.of(ctx).showSnackBar(
-          SnackBar(content: Text(AppStrings.of(ctx).pixelNeedsColoring)),
-        );
-        return;
-      }
-      final existing = await pixelStore.loadSnapshot(page.id);
-      // Schon fertig bemalt → für Daily von vorn (Bilder wiederverwendbar).
-      if (existing != null && existing.completed) {
-        await pixelStore.clearProgress(page.id);
-      }
-      if (!ctx.mounted) return;
-      final resume = existing != null && !existing.completed ? existing : null;
-      await nav.push(
-        AppPageRoute<void>(
-          builder: (_) => PixelPaintScreen(
-            page: page,
-            difficulty: PixelDifficulty.standard,
-            resumeSnapshot: resume,
-            sourceBytes: colored,
           ),
         ),
       );
@@ -391,13 +348,6 @@ class _TaskCard extends StatelessWidget {
 
   String _brief(BuildContext context, AppStrings t) {
     if (task.isPlaceSticker) return t.dailyTaskPlaceSticker;
-    if (task.isPixelThreeStar) return t.dailyTaskPixelThreeStar;
-    if (task.isPixel) {
-      final progress = context.read<PixelProgressStore>();
-      final inProgress =
-          progress.hasProgress(task.pageId) && !progress.isCompleted(task.pageId);
-      return inProgress ? t.dailyTaskPixelContinue : t.dailyTaskPixel;
-    }
     if (task.isRecolor) return t.dailyTaskRecolor;
     if (task.isUnlockChoice) return t.dailyTaskUnlockChoice;
     if (task.isWatchAd) return t.dailyTaskWatchAd;

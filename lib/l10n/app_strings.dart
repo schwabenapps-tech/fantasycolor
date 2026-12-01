@@ -137,8 +137,6 @@ class AppStrings {
   String get dailyTaskPuzzleHard => _t('dailyTaskPuzzleHard');
   String get dailyTaskPuzzleExpert => _t('dailyTaskPuzzleExpert');
   String get dailyTaskPlaceSticker => _t('dailyTaskPlaceSticker');
-  String get dailyTaskPixel => _t('dailyTaskPixel');
-  String get dailyTaskPixelContinue => _t('dailyTaskPixelContinue');
   String get dailyTaskRecolor => _t('dailyTaskRecolor');
   String get feedbackSurveyTitle => _t('feedbackSurveyTitle');
   String get feedbackSurveySubtitle => _t('feedbackSurveySubtitle');
@@ -148,7 +146,6 @@ class AppStrings {
   String get feedbackFavoritePrompt => _t('feedbackFavoritePrompt');
   String get feedbackFavoriteColor => _t('feedbackFavoriteColor');
   String get feedbackFavoritePuzzle => _t('feedbackFavoritePuzzle');
-  String get feedbackFavoritePixel => _t('feedbackFavoritePixel');
   String get feedbackFavoriteDaily => _t('feedbackFavoriteDaily');
   String get feedbackSurveySend => _t('feedbackSurveySend');
   String get feedbackSurveySkip => _t('feedbackSurveySkip');
@@ -157,18 +154,12 @@ class AppStrings {
   String get dailyTaskUnlockChoice => _t('dailyTaskUnlockChoice');
   String get dailyTaskWatchAd => _t('dailyTaskWatchAd');
   String get dailyTaskColorThreeStar => _t('dailyTaskColorThreeStar');
-  String get dailyTaskPixelThreeStar => _t('dailyTaskPixelThreeStar');
   String get dailyTaskEventFinish => _t('dailyTaskEventFinish');
   String get dailyTaskAdventDoor => _t('dailyTaskAdventDoor');
   String get dailyUnlockPickTitle => _t('dailyUnlockPickTitle');
   String get dailyUnlockPickHint => _t('dailyUnlockPickHint');
   String get dailyUnlockEmpty => _t('dailyUnlockEmpty');
   String get dailyUnlockDone => _t('dailyUnlockDone');
-  String get pixelArt => _t('pixelArt');
-  String get pixelArtHint => _t('pixelArtHint');
-  String get pixelArtEmpty => _t('pixelArtEmpty');
-  String get pixelArtInfoBody => _t('pixelArtInfoBody');
-  String get readyForPixel => _t('readyForPixel');
   String get recentlyUsed => _t('recentlyUsed');
 
   String earnStarsSubtitle(int n) =>
@@ -195,20 +186,6 @@ class AppStrings {
   String get send => _t('send');
   String get back => _t('back');
   String get imageColors => _t('imageColors');
-  String get pickNumber => _t('pickNumber');
-  String get pixelFillNumberAd => _t('pixelFillNumberAd');
-  String get pixelFillNumberAdHint => _t('pixelFillNumberAdHint');
-  String get pixelPickColorToFill => _t('pixelPickColorToFill');
-  String pixelAdFillsLeft(int n) =>
-      _t('pixelAdFillsLeft').replaceAll('{n}', '$n');
-  String get pixelAdFillsExhausted => _t('pixelAdFillsExhausted');
-  String get pixelResetTitle => _t('pixelResetTitle');
-  String get pixelResetBody => _t('pixelResetBody');
-  String get pixelReset => _t('pixelReset');
-  String get pixelContinue => _t('pixelContinue');
-  String get pixelDoneBadge => _t('pixelDoneBadge');
-  String get pixelPlayAgain => _t('pixelPlayAgain');
-  String get pixelNeedsColoring => _t('pixelNeedsColoring');
   String get adUnavailable => _t('adUnavailable');
   String get watchAd => _t('watchAd');
   String get templateSaved => _t('templateSaved');
@@ -326,8 +303,7 @@ const _en = {
   'notifyAdventTitle': 'Your Advent door is open ✨',
   'notifyAdventBody': 'A Christmas bauble is waiting — come open today’s gift!',
   'stickerRulesBody':
-      '• Finish a coloring page at 100% to earn a sticker (once per picture until reset) and unlock it for Dot Art. Daily finishes also unlock Dot Art.\n'
-      '• Finish a Dot Art → sticker (once per picture) + stars: 1★→3, 2★→5, 3★→10.\n'
+      '• Finish a coloring page at 100% to earn a sticker (once per picture until reset).\n'
       '• Solve a puzzle on Pro for a sticker — once. Easy and Medium do not give stickers.\n'
       '• Daily quests (bell): finish all tasks → stickers + bonus stars.\n'
       '• Advent calendar doors gift winter stickers.\n'
@@ -384,8 +360,6 @@ const _en = {
   'dailyTaskPuzzleHard': 'Finish this puzzle on Medium',
   'dailyTaskPuzzleExpert': 'Finish this puzzle on Hard (Pro)',
   'dailyTaskPlaceSticker': 'Place at least one sticker on this picture',
-  'dailyTaskPixel': 'Finish this picture in Dot Art',
-  'dailyTaskPixelContinue': 'Finish the Dot Art you started',
   'dailyTaskRecolor': 'Reset this finished picture and color it again',
   'feedbackSurveyTitle': 'How do you like the app?',
   'feedbackSurveySubtitle': 'A quick smile helps us make Fairy Fantasy Color better.',
@@ -395,7 +369,6 @@ const _en = {
   'feedbackFavoritePrompt': 'What do you like most? (optional)',
   'feedbackFavoriteColor': 'Coloring',
   'feedbackFavoritePuzzle': 'Puzzle',
-  'feedbackFavoritePixel': 'Dot Art',
   'feedbackFavoriteDaily': 'Daily',
   'feedbackSurveySend': 'Send',
   'feedbackSurveySkip': 'Not now',
@@ -404,7 +377,6 @@ const _en = {
   'dailyTaskUnlockChoice': 'Unlock a coloring page or puzzle of your choice — free!',
   'dailyTaskWatchAd': 'Watch a short video for stars',
   'dailyTaskColorThreeStar': 'Finish this coloring with 3 stars (~100%)',
-  'dailyTaskPixelThreeStar': 'Finish this Dot Art with 3 stars',
   'dailyTaskEventFinish': 'Finish this event picture',
   'dailyTaskAdventDoor': 'Open today’s Advent door',
   'dailyUnlockPickTitle': 'Pick something to unlock',
@@ -412,12 +384,6 @@ const _en = {
       'Free today — each picture shows its normal star price',
   'dailyUnlockEmpty': 'Nothing left to unlock right now',
   'dailyUnlockDone': 'Unlocked! Enjoy your new picture',
-  'pixelArt': 'Dot Art',
-  'pixelArtHint': 'Finished coloring pages appear here (including daily quests)',
-  'pixelArtEmpty': 'Finish a coloring page (or a daily) to unlock Dot Art',
-  'pixelArtInfoBody':
-      'Finish a coloring page completely (100%). It then appears here for Dot Art. Tap a picture and watch a short ad to unlock painting. Daily quest coloring pages count too.',
-  'readyForPixel': 'Ready for Dot Art',
   'recentlyUsed': 'Used today',
   'recentlyUsedEmpty': 'Open a coloring page or puzzle today to see it here.',
   'notifyTitle': 'A surprise awaits ✨',
@@ -437,21 +403,6 @@ const _en = {
   'send': 'Send',
   'back': 'Back',
   'imageColors': 'Image colors',
-  'pickNumber': 'Pick a number',
-  'pixelFillNumberAd': 'Help',
-  'pixelFillNumberAdHint': 'Watch an ad to finish one color (up to 4×)',
-  'pixelPickColorToFill': 'Which color should we fill?',
-  'pixelAdFillsLeft': '{n} left',
-  'pixelAdFillsExhausted': 'Help used up — paint the rest yourself!',
-  'pixelResetTitle': 'Reset Dot Art?',
-  'pixelResetBody':
-      'Your progress on this picture will be cleared. You can paint it again from scratch.',
-  'pixelReset': 'Reset',
-  'pixelContinue': 'Continue',
-  'pixelDoneBadge': 'Done',
-  'pixelPlayAgain': 'Play again',
-  'pixelNeedsColoring':
-      'This picture has no color yet. Finish coloring it first — then Dot Art unlocks.',
   'adUnavailable': 'Ad not ready — try again in a moment',
   'watchAd': 'Watch ad',
   'templateSaved': 'Template saved to Photos',
@@ -552,8 +503,7 @@ const _de = {
   'notifyAdventBody':
       'Eine Weihnachtskugel wartet — hol dir das Geschenk von heute!',
   'stickerRulesBody':
-      '• Male ein Bild zu 100 % fertig aus → Sticker (einmal pro Bild, bis Reset) und freigeschaltet für Dot Art. Daily-fertig zählt auch für Dot Art.\n'
-      '• Dot Art fertig → Sticker (einmal pro Bild) + Sterne: 1★→3, 2★→5, 3★→10.\n'
+      '• Male ein Bild zu 100 % fertig aus → Sticker (einmal pro Bild, bis Reset).\n'
       '• Puzzle auf Pro → Sticker (einmal). Easy und Medium geben keine.\n'
       '• Tägliche Aufgaben (Glocke): alle Tasks fertig → Sticker + Bonus-Sterne.\n'
       '• Adventskalender schenkt Winter-Stickers.\n'
@@ -610,8 +560,6 @@ const _de = {
   'dailyTaskPuzzleHard': 'Löse dieses Puzzle auf Medium',
   'dailyTaskPuzzleExpert': 'Löse dieses Puzzle auf Schwer (Pro)',
   'dailyTaskPlaceSticker': 'Setze mindestens einen Sticker auf dieses Bild',
-  'dailyTaskPixel': 'Male dieses Bild in Dot Art fertig',
-  'dailyTaskPixelContinue': 'Mach dein angefangenes Dot Art fertig',
   'dailyTaskRecolor': 'Setze dieses fertige Bild zurück und male es neu aus',
   'feedbackSurveyTitle': 'Wie gefällt dir die App?',
   'feedbackSurveySubtitle':
@@ -622,7 +570,6 @@ const _de = {
   'feedbackFavoritePrompt': 'Was macht am meisten Spaß? (optional)',
   'feedbackFavoriteColor': 'Ausmalen',
   'feedbackFavoritePuzzle': 'Puzzle',
-  'feedbackFavoritePixel': 'Dot Art',
   'feedbackFavoriteDaily': 'Daily',
   'feedbackSurveySend': 'Senden',
   'feedbackSurveySkip': 'Nicht jetzt',
@@ -631,7 +578,6 @@ const _de = {
   'dailyTaskUnlockChoice': 'Schalte ein Ausmalbild oder Puzzle deiner Wahl frei — gratis!',
   'dailyTaskWatchAd': 'Schau ein kurzes Video für Sterne',
   'dailyTaskColorThreeStar': 'Male dieses Bild mit 3 Sternen fertig (~100 %)',
-  'dailyTaskPixelThreeStar': 'Beende diese Dot Art mit 3 Sternen',
   'dailyTaskEventFinish': 'Beende dieses Event-Bild',
   'dailyTaskAdventDoor': 'Öffne das heutige Advents-Türchen',
   'dailyUnlockPickTitle': 'Was möchtest du freischalten?',
@@ -639,12 +585,6 @@ const _de = {
       'Heute gratis — am Bild steht der normale Stern-Preis',
   'dailyUnlockEmpty': 'Gerade ist nichts mehr gesperrt',
   'dailyUnlockDone': 'Freigeschaltet! Viel Spaß damit',
-  'pixelArt': 'Dot Art',
-  'pixelArtHint': 'Fertige Ausmalbilder erscheinen hier (auch aus Dailys)',
-  'pixelArtEmpty': 'Male ein Bild fertig (oder eine Daily), um Dot Art freizuschalten',
-  'pixelArtInfoBody':
-      'Male ein Ausmalbild komplett fertig (100 %). Danach erscheint es hier für Dot Art. Tippe auf ein Bild und schau dir eine kurze Werbung an, um es freizuschalten und zu malen. Auch fertige Daily-Bilder zählen.',
-  'readyForPixel': 'Bereit für Dot Art',
   'recentlyUsed': 'Heute benutzt',
   'recentlyUsedEmpty': 'Öffne heute ein Ausmalbild oder Puzzle, dann erscheint es hier.',
   'notifyTitle': 'Eine Überraschung wartet ✨',
@@ -664,21 +604,6 @@ const _de = {
   'send': 'Senden',
   'back': 'Zurück',
   'imageColors': 'Bildfarben',
-  'pickNumber': 'Nummer wählen',
-  'pixelFillNumberAd': 'Hilfe',
-  'pixelFillNumberAdHint': 'Werbung ansehen und eine Farbe füllen (max. 4×)',
-  'pixelPickColorToFill': 'Welche Farbe soll gefüllt werden?',
-  'pixelAdFillsLeft': 'noch {n}',
-  'pixelAdFillsExhausted': 'Hilfe aufgebraucht — male den Rest selbst!',
-  'pixelResetTitle': 'Dot Art zurücksetzen?',
-  'pixelResetBody':
-      'Dein Fortschritt bei diesem Bild wird gelöscht. Du kannst wieder von vorne malen.',
-  'pixelReset': 'Zurücksetzen',
-  'pixelContinue': 'Weiter',
-  'pixelDoneBadge': 'Fertig',
-  'pixelPlayAgain': 'Nochmal',
-  'pixelNeedsColoring':
-      'Dieses Bild hat noch keine Farbe. Male es zuerst aus — danach ist Dot Art frei.',
   'adUnavailable': 'Werbung noch nicht bereit — gleich nochmal versuchen',
   'watchAd': 'Werbung ansehen',
   'templateSaved': 'Vorlage in Fotos gespeichert',
@@ -811,7 +736,6 @@ const _es = {
   'streakSemantics': 'Racha de {n} días',
     'back': 'Atrás',
   'imageColors': 'Colores de la imagen',
-  'pickNumber': 'Elige un número',
   'templateSaved': 'Plantilla guardada en Fotos',
   'saveFailed': 'No se pudo guardar',
   'sharingFailed': 'Error al compartir',
@@ -925,7 +849,6 @@ const _fr = {
   'streakSemantics': 'Série de {n} jours',
     'back': 'Retour',
   'imageColors': 'Couleurs de l’image',
-  'pickNumber': 'Choisis un numéro',
   'templateSaved': 'Modèle enregistré dans Photos',
   'saveFailed': 'Échec de l’enregistrement',
   'sharingFailed': 'Échec du partage',
@@ -1039,7 +962,6 @@ const _pt = {
   'streakSemantics': 'Sequência de {n} dias',
     'back': 'Voltar',
   'imageColors': 'Cores da imagem',
-  'pickNumber': 'Escolhe um número',
   'templateSaved': 'Modelo guardado nas Fotos',
   'saveFailed': 'Não foi possível guardar',
   'sharingFailed': 'Falha ao partilhar',
@@ -1153,7 +1075,6 @@ const _it = {
   'streakSemantics': 'Serie di {n} giorni',
     'back': 'Indietro',
   'imageColors': 'Colori dell’immagine',
-  'pickNumber': 'Scegli un numero',
   'templateSaved': 'Modello salvato in Foto',
   'saveFailed': 'Salvataggio non riuscito',
   'sharingFailed': 'Condivisione non riuscita',
@@ -1267,7 +1188,6 @@ const _nl = {
   'streakSemantics': '{n}-dagenreeks',
     'back': 'Terug',
   'imageColors': 'Afbeeldingskleuren',
-  'pickNumber': 'Kies een nummer',
   'templateSaved': 'Sjabloon opgeslagen in Foto’s',
   'saveFailed': 'Opslaan mislukt',
   'sharingFailed': 'Delen mislukt',
@@ -1381,7 +1301,6 @@ const _pl = {
   'streakSemantics': 'Seria {n} dni',
     'back': 'Wstecz',
   'imageColors': 'Kolory obrazu',
-  'pickNumber': 'Wybierz numer',
   'templateSaved': 'Szablon zapisany w Zdjęciach',
   'saveFailed': 'Nie udało się zapisać',
   'sharingFailed': 'Udostępnianie nie powiodło się',
@@ -1495,7 +1414,6 @@ const _tr = {
   'streakSemantics': '{n} günlük seri',
     'back': 'Geri',
   'imageColors': 'Görsel renkleri',
-  'pickNumber': 'Bir numara seç',
   'templateSaved': 'Şablon Fotoğraflar’a kaydedildi',
   'saveFailed': 'Kaydedilemedi',
   'sharingFailed': 'Paylaşım başarısız',

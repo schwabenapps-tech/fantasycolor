@@ -18,7 +18,6 @@ class StarWalletStore extends ChangeNotifier {
   static const _coloringRatingKey = 'star_coloring_rating_v1';
   static const _puzzleRewardedKey = 'star_puzzle_rewarded_v1';
   static const _puzzleRatingKey = 'star_puzzle_rating_v1';
-  static const _pixelRatingKey = 'star_pixel_rating_v1';
 
   int _balance = 0;
   /// Sterne-Show erst im Hub (z. B. Daily-Bonus) — Play zeigt lokal.
@@ -27,7 +26,6 @@ class StarWalletStore extends ChangeNotifier {
   final Set<String> _unlockedPuzzle = {};
   final Map<String, int> _coloringRatings = {};
   final Map<String, int> _puzzleRatings = {};
-  final Map<String, int> _pixelRatings = {};
   StarEconomy? _economy;
   bool _ready = false;
 
@@ -66,15 +64,15 @@ class StarWalletStore extends ChangeNotifier {
     _puzzleRatings
       ..clear()
       ..addAll(_decodeRatings(prefs.getStringList(_puzzleRatingKey)));
-    _pixelRatings
-      ..clear()
-      ..addAll(_decodeRatings(prefs.getStringList(_pixelRatingKey)));
     // Alt: einmalig belohnt → als 3★ werten (kein erneutes Auszahlen).
     final legacyRewarded = prefs.getStringList(_puzzleRewardedKey) ?? const [];
     for (final id in legacyRewarded) {
       if (id.isEmpty) continue;
       _puzzleRatings.putIfAbsent(id, () => 3);
     }
+    // Legacy-Keys aufräumen (einmalig).
+    await prefs.remove(_puzzleRewardedKey);
+    await prefs.remove('star_pixel_rating_v1');
     // Advent-Türchen-Freischaltungen in die Wallet übernehmen.
     final advent = AdventService.instance;
     if (!advent.isReady) await advent.load();
@@ -129,12 +127,6 @@ class StarWalletStore extends ChangeNotifier {
       _puzzleRatingKey,
       _encodeRatingsMap(_puzzleRatings),
     );
-    await prefs.setStringList(
-      _pixelRatingKey,
-      _encodeRatingsMap(_pixelRatings),
-    );
-    // Legacy-Key aufräumen — Ratings leben in _puzzleRatingKey.
-    await prefs.remove(_puzzleRewardedKey);
   }
 
   /// Fallback für Advent-Motive ohne Eintrag in star_economy (Event-Preise niedriger).
@@ -283,7 +275,7 @@ class StarWalletStore extends ChangeNotifier {
 
   int coloringRating(String id) => _coloringRatings[id] ?? 0;
 
-  /// Nach Ausmal-Reset: Bestwert löschen, damit Dot-Art-Sync nicht stale bleibt.
+  /// Nach Ausmal-Reset: Bestwert löschen.
   Future<void> clearColoringRating(String id) async {
     if (id.isEmpty) return;
     if (!_ready) await load();
@@ -343,28 +335,6 @@ class StarWalletStore extends ChangeNotifier {
     notifyListeners();
     return gain;
   }
-
-  /// Pixelart: gleiche Währung wie Ausmalen (1/2/5) — jedes Mal, auch bei Wiederholung.
-  Future<int> awardPixelRating(String id, {required int rating}) async {
-    if (rating < 1 || rating > 3) return 0;
-    if (!_ready) await load();
-    final eco = _economy;
-    if (eco == null) return 0;
-    final gain = eco.currencyForPixelRating(rating);
-    final prev = _pixelRatings[id] ?? 0;
-    if (rating > prev) {
-      _pixelRatings[id] = rating;
-      await _persistRatings();
-    }
-    if (gain > 0) {
-      _balance += gain;
-      await _persistBalance();
-    }
-    notifyListeners();
-    return gain;
-  }
-
-  int pixelRatingOf(String id) => _pixelRatings[id] ?? 0;
 
   Future<int> awardRewardedAd() async {
     if (!_ready) await load();

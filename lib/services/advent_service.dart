@@ -13,6 +13,8 @@ class AdventService extends ChangeNotifier {
   static const _claimsKey = 'advent_claims_v1';
   static const _unlockedColoringKey = 'advent_unlocked_coloring_v1';
   static const _unlockedPuzzleKey = 'advent_unlocked_puzzle_v1';
+  static const _unlockedColoringAtKey = 'advent_unlocked_coloring_at_v1';
+  static const _unlockedPuzzleAtKey = 'advent_unlocked_puzzle_at_v1';
   /// Epoch bumpen → Claims/Unlocks einmalig löschen (Inhalt neu befüllen).
   static const _progressEpochKey = 'advent_progress_epoch_v1';
   static const _progressEpoch = 8;
@@ -21,6 +23,8 @@ class AdventService extends ChangeNotifier {
   Map<int, List<AdventReward>> _claims = {};
   Set<String> _unlockedColoring = {};
   Set<String> _unlockedPuzzle = {};
+  final Map<String, DateTime> _unlockedColoringAt = {};
+  final Map<String, DateTime> _unlockedPuzzleAt = {};
   Map<int, AdventDoorConfig> _doors = {};
 
   bool get isReady => _ready;
@@ -152,14 +156,40 @@ class AdventService extends ChangeNotifier {
 
   /// 1.-Advent-Puzzle freischalten (Geschenkbox / Türchen-23-Sticker).
   Future<void> unlockFirstAdventPuzzle() async {
-    if (_unlockedPuzzle.contains(firstAdventPuzzleId)) return;
-    _unlockedPuzzle.add(firstAdventPuzzleId);
+    await unlockPuzzle(firstAdventPuzzleId);
+  }
+
+  /// Advent-Ausmalbild sofort freischalten (nicht erst beim Claim-Abschluss).
+  Future<void> unlockColoring(String id) async {
+    if (id.isEmpty || _unlockedColoring.contains(id)) return;
+    _unlockedColoring.add(id);
+    _unlockedColoringAt.putIfAbsent(id, DateTime.now);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+      _unlockedColoringKey,
+      _unlockedColoring.toList()..sort(),
+    );
+    await _persistUnlockTimes(prefs);
+    notifyListeners();
+  }
+
+  /// Advent-Puzzle sofort freischalten (nicht erst beim Claim-Abschluss).
+  Future<void> unlockPuzzle(String id) async {
+    if (id.isEmpty || _unlockedPuzzle.contains(id)) return;
+    _unlockedPuzzle.add(id);
+    _unlockedPuzzleAt.putIfAbsent(id, DateTime.now);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(
       _unlockedPuzzleKey,
       _unlockedPuzzle.toList()..sort(),
     );
+    await _persistUnlockTimes(prefs);
     notifyListeners();
+  }
+
+  /// Zeitpunkt der Freischaltung — für „neueste zuerst“ in Event-/Home-Listen.
+  DateTime? unlockedAt(String id, {required bool coloring}) {
+    return coloring ? _unlockedColoringAt[id] : _unlockedPuzzleAt[id];
   }
 
   bool get isFirstAdventPuzzleUnlocked =>
@@ -214,6 +244,12 @@ class AdventService extends ChangeNotifier {
         _unlockedPuzzle = {
           ...(prefs.getStringList(_unlockedPuzzleKey) ?? const <String>[]),
         };
+        _unlockedColoringAt
+          ..clear()
+          ..addAll(_decodeUnlockTimes(prefs.getStringList(_unlockedColoringAtKey)));
+        _unlockedPuzzleAt
+          ..clear()
+          ..addAll(_decodeUnlockTimes(prefs.getStringList(_unlockedPuzzleAtKey)));
         // Claims → freigeschaltete IDs (auch ältere Saves ohne Unlock-Liste).
         for (final rewards in _claims.values) {
           for (final r in rewards) {
@@ -225,6 +261,9 @@ class AdventService extends ChangeNotifier {
             }
           }
         }
+        // Heal: Wallet hatte Unlock, Advent-Filter nicht → Eventbild blieb unsichtbar.
+        await _mergeWalletAdventUnlocks(prefs);
+        await _persistUnlockTimes(prefs);
       }
     } catch (e, st) {
       debugPrint('AdventService.load failed: $e\n$st');
@@ -233,15 +272,47 @@ class AdventService extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Wallet-Unlocks für konfigurierte Advent-Motive in den Event-Filter übernehmen.
+  Future<void> _mergeWalletAdventUnlocks(SharedPreferences prefs) async {
+    const walletColoringKey = 'star_unlocked_coloring_v1';
+    const walletPuzzleKey = 'star_unlocked_puzzle_v1';
+    final walletColoring = prefs.getStringList(walletColoringKey) ?? const [];
+    final walletPuzzle = prefs.getStringList(walletPuzzleKey) ?? const [];
+    final beforeC = _unlockedColoring.length;
+    final beforeP = _unlockedPuzzle.length;
+    for (final id in walletColoring) {
+      if (configuredColoringIds.contains(id)) _unlockedColoring.add(id);
+    }
+    for (final id in walletPuzzle) {
+      if (configuredPuzzleIds.contains(id)) _unlockedPuzzle.add(id);
+    }
+    if (_unlockedColoring.length == beforeC &&
+        _unlockedPuzzle.length == beforeP) {
+      return;
+    }
+    await prefs.setStringList(
+      _unlockedColoringKey,
+      _unlockedColoring.toList()..sort(),
+    );
+    await prefs.setStringList(
+      _unlockedPuzzleKey,
+      _unlockedPuzzle.toList()..sort(),
+    );
+  }
+
   /// Türchen-Claims + Advent-Geschenke (Wallet-Unlocks + Advent-Stickers) löschen.
   Future<void> resetProgress({SharedPreferences? prefs}) async {
     final p = prefs ?? await SharedPreferences.getInstance();
     _claims = {};
     _unlockedColoring = {};
     _unlockedPuzzle = {};
+    _unlockedColoringAt.clear();
+    _unlockedPuzzleAt.clear();
     await p.remove(_claimsKey);
     await p.remove(_unlockedColoringKey);
     await p.remove(_unlockedPuzzleKey);
+    await p.remove(_unlockedColoringAtKey);
+    await p.remove(_unlockedPuzzleAtKey);
 
     // Sterne-Wallet: Advent-Ausmalbilder/Puzzles wieder sperren.
     const walletColoringKey = 'star_unlocked_coloring_v1';
@@ -391,12 +462,15 @@ class AdventService extends ChangeNotifier {
 
   Future<void> saveClaim(int day, List<AdventReward> rewards) async {
     _claims[day] = List.of(rewards);
+    final now = DateTime.now();
     for (final r in rewards) {
       if (r.type == AdventRewardType.coloring && r.id.isNotEmpty) {
         _unlockedColoring.add(r.id);
+        _unlockedColoringAt.putIfAbsent(r.id, () => now);
       }
       if (r.type == AdventRewardType.puzzle && r.id.isNotEmpty) {
         _unlockedPuzzle.add(r.id);
+        _unlockedPuzzleAt.putIfAbsent(r.id, () => now);
       }
     }
     final prefs = await SharedPreferences.getInstance();
@@ -409,7 +483,39 @@ class AdventService extends ChangeNotifier {
       _unlockedPuzzleKey,
       _unlockedPuzzle.toList()..sort(),
     );
+    await _persistUnlockTimes(prefs);
     notifyListeners();
+  }
+
+  Map<String, DateTime> _decodeUnlockTimes(List<String>? raw) {
+    final out = <String, DateTime>{};
+    if (raw == null) return out;
+    for (final entry in raw) {
+      final i = entry.lastIndexOf(':');
+      if (i <= 0) continue;
+      final id = entry.substring(0, i);
+      final at = DateTime.tryParse(entry.substring(i + 1));
+      if (id.isEmpty || at == null) continue;
+      out[id] = at;
+    }
+    return out;
+  }
+
+  Future<void> _persistUnlockTimes(SharedPreferences prefs) async {
+    await prefs.setStringList(
+      _unlockedColoringAtKey,
+      [
+        for (final e in _unlockedColoringAt.entries)
+          '${e.key}:${e.value.toIso8601String()}',
+      ]..sort(),
+    );
+    await prefs.setStringList(
+      _unlockedPuzzleAtKey,
+      [
+        for (final e in _unlockedPuzzleAt.entries)
+          '${e.key}:${e.value.toIso8601String()}',
+      ]..sort(),
+    );
   }
 
   Map<int, List<AdventReward>> _decodeClaims(String? raw) {

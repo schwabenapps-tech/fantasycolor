@@ -444,6 +444,21 @@
       "path": "assets/coloring_pages/fee_clean_89.png",
       "width": 1024,
       "height": 1024
+    },
+    {
+      "path": "assets/coloring_pages/fee_clean_90.png",
+      "width": 1199,
+      "height": 1312
+    },
+    {
+      "path": "assets/coloring_pages/fee_clean_91.png",
+      "width": 1312,
+      "height": 1199
+    },
+    {
+      "path": "assets/coloring_pages/fee_clean_92.png",
+      "width": 1024,
+      "height": 1536
     }
   ],
   "print_templates": [
@@ -1433,6 +1448,11 @@
       "path": "assets/puzzle_images/musikalische_freude_mit_goldenen_flugeln.png",
       "width": 1199,
       "height": 1312
+    },
+    {
+      "path": "assets/puzzle_images/nussknackerfee_im_winterballsaal.png",
+      "width": 1024,
+      "height": 1536
     },
     {
       "path": "assets/puzzle_images/rosalia_schutzt_die_letzten_rosen_im_frost.png",

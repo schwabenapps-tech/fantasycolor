@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 
 /// Menüs (Splash/Hub/Galerien/Favoriten) = Hochkant.
-/// Play (Ausmalen/Puzzle/Pixel + Puzzle-Vorschau) = drehbar.
+/// Play (Ausmalen/Puzzle + Puzzle-Vorschau) = drehbar.
 abstract final class AppOrientations {
   static const all = <DeviceOrientation>[
     DeviceOrientation.portraitUp,
@@ -20,7 +20,7 @@ abstract final class AppOrientations {
   static Future<void> lockHubPortrait() =>
       SystemChrome.setPreferredOrientations(portraitOnly);
 
-  /// Ausmalen / Puzzle / Pixel / Puzzle-Vorschau — Drehen erlaubt.
+  /// Ausmalen / Puzzle / Puzzle-Vorschau — Drehen erlaubt.
   /// [lockPortrait]: z. B. Hochkant-Puzzles nur im Hochformat.
   static Future<void> enterPlay({bool lockPortrait = false}) {
     _playDepth++;

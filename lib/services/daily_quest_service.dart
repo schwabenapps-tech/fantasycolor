@@ -9,9 +9,8 @@ import '../data/event_tags.dart';
 import '../data/puzzle_images_loader.dart';
 import '../data/star_economy.dart';
 import '../models/puzzle_settings.dart';
+import '../providers/coloring_progress_store.dart';
 import '../providers/favorites_store.dart';
-import '../providers/pixel_progress_store.dart';
-import '../providers/pixel_ready_store.dart';
 import '../providers/star_wallet_store.dart';
 import '../widgets/daily_quest_overlay.dart';
 import 'advent_service.dart';
@@ -20,12 +19,10 @@ enum DailyQuestTaskKind {
   coloring,
   puzzle,
   placeSticker,
-  pixel,
   recolor,
   unlockChoice,
   watchAd,
   coloringThreeStar,
-  pixelThreeStar,
   eventFinish,
   adventDoor,
 }
@@ -50,7 +47,7 @@ class DailyQuestTask {
     this.puzzleRequirement = DailyQuestPuzzleRequirement.any,
   });
 
-  /// Stabiler Slot (color / puzzle / sticker / pixel / recolor / unlock).
+  /// Stabiler Slot (color / puzzle / sticker / recolor / unlock).
   final String slotId;
   final DailyQuestTaskKind kind;
   final String pageId;
@@ -61,12 +58,10 @@ class DailyQuestTask {
   bool get isColoring => kind == DailyQuestTaskKind.coloring;
   bool get isPuzzle => kind == DailyQuestTaskKind.puzzle;
   bool get isPlaceSticker => kind == DailyQuestTaskKind.placeSticker;
-  bool get isPixel => kind == DailyQuestTaskKind.pixel;
   bool get isRecolor => kind == DailyQuestTaskKind.recolor;
   bool get isUnlockChoice => kind == DailyQuestTaskKind.unlockChoice;
   bool get isWatchAd => kind == DailyQuestTaskKind.watchAd;
   bool get isColoringThreeStar => kind == DailyQuestTaskKind.coloringThreeStar;
-  bool get isPixelThreeStar => kind == DailyQuestTaskKind.pixelThreeStar;
   bool get isEventFinish => kind == DailyQuestTaskKind.eventFinish;
   bool get isAdventDoor => kind == DailyQuestTaskKind.adventDoor;
 }
@@ -151,8 +146,6 @@ class DailyQuestService extends ChangeNotifier {
   Future<void> load({
     List<String> freeColoringIds = const [],
     List<String> freePuzzleIds = const [],
-    List<String> pixelReadyIds = const [],
-    List<String> pixelInProgressIds = const [],
     List<String> finishedColoringIds = const [],
     List<String> eventColoringIds = const [],
     bool hasStarLockedContent = false,
@@ -176,8 +169,6 @@ class DailyQuestService extends ChangeNotifier {
       _tasks = _generate(
         freeColoringIds: freeColoringIds,
         freePuzzleIds: freePuzzleIds,
-        pixelReadyIds: pixelReadyIds,
-        pixelInProgressIds: pixelInProgressIds,
         finishedColoringIds: finishedColoringIds,
         eventColoringIds: eventColoringIds,
         hasStarLockedContent: hasStarLockedContent,
@@ -203,8 +194,6 @@ class DailyQuestService extends ChangeNotifier {
         _tasks = _generate(
           freeColoringIds: freeColoringIds,
           freePuzzleIds: freePuzzleIds,
-          pixelReadyIds: pixelReadyIds,
-          pixelInProgressIds: pixelInProgressIds,
           finishedColoringIds: finishedColoringIds,
           eventColoringIds: eventColoringIds,
           hasStarLockedContent: hasStarLockedContent,
@@ -227,12 +216,10 @@ class DailyQuestService extends ChangeNotifier {
             switch (t.kind) {
               DailyQuestTaskKind.puzzle => 'p',
               DailyQuestTaskKind.placeSticker => 's',
-              DailyQuestTaskKind.pixel => 'x',
               DailyQuestTaskKind.recolor => 'r',
               DailyQuestTaskKind.unlockChoice => 'u',
               DailyQuestTaskKind.watchAd => 'a',
               DailyQuestTaskKind.coloringThreeStar => 'c3',
-              DailyQuestTaskKind.pixelThreeStar => 'x3',
               DailyQuestTaskKind.eventFinish => 'e',
               DailyQuestTaskKind.adventDoor => 'd',
               DailyQuestTaskKind.coloring => 'c',
@@ -251,15 +238,15 @@ class DailyQuestService extends ChangeNotifier {
     for (final e in raw) {
       final parts = e.split('|');
       if (parts.length < 4) continue;
+      // Legacy Pixel-/Dot-Art-Tasks verwerfen.
+      if (parts[1] == 'x' || parts[1] == 'x3') continue;
       final kind = switch (parts[1]) {
         'p' => DailyQuestTaskKind.puzzle,
         's' => DailyQuestTaskKind.placeSticker,
-        'x' => DailyQuestTaskKind.pixel,
         'r' => DailyQuestTaskKind.recolor,
         'u' => DailyQuestTaskKind.unlockChoice,
         'a' => DailyQuestTaskKind.watchAd,
         'c3' => DailyQuestTaskKind.coloringThreeStar,
-        'x3' => DailyQuestTaskKind.pixelThreeStar,
         'e' => DailyQuestTaskKind.eventFinish,
         'd' => DailyQuestTaskKind.adventDoor,
         _ => DailyQuestTaskKind.coloring,
@@ -282,13 +269,11 @@ class DailyQuestService extends ChangeNotifier {
   }
 
   /// 1–3 abwechslungsreiche Aufgaben; Typen max. 1× (kein Doppel-Puzzle).
-  /// Fertige Colorings/Pixel/Unlocks bleiben wiederverwendbar.
+  /// Fertige Colorings/Unlocks bleiben wiederverwendbar.
   List<DailyQuestTask> _generate({
     required List<String> freeColoringIds,
     required List<String> freePuzzleIds,
     required String seed,
-    List<String> pixelReadyIds = const [],
-    List<String> pixelInProgressIds = const [],
     List<String> finishedColoringIds = const [],
     List<String> eventColoringIds = const [],
     bool hasStarLockedContent = false,
@@ -297,21 +282,7 @@ class DailyQuestService extends ChangeNotifier {
     final rng = Random(seed.hashCode);
     final coloring = [...freeColoringIds]..shuffle(rng);
     final puzzles = [...freePuzzleIds]..shuffle(rng);
-    // Offene Dot Arts zuerst — Daily soll angefangene Bilder priorisieren.
-    final inProgress = [...pixelInProgressIds]..shuffle(rng);
-    final inProgressSet = inProgress.toSet();
-    final pixelRest = [
-      for (final id in pixelReadyIds)
-        if (!inProgressSet.contains(id)) id,
-    ]..shuffle(rng);
-    final pixelReady = [...inProgress, ...pixelRest];
-    final hasOpenPixel = inProgress.isNotEmpty;
-    final finished = [
-      ...{
-        ...finishedColoringIds,
-        ...pixelReadyIds,
-      },
-    ]..shuffle(rng);
+    final finished = [...finishedColoringIds]..shuffle(rng);
     final events = [...eventColoringIds]..shuffle(rng);
 
     // Pro Tag 1, 2 oder 3 Aufgaben — gleichmäßig, kann hintereinander gleich sein.
@@ -319,7 +290,6 @@ class DailyQuestService extends ChangeNotifier {
 
     var colorIdx = 0;
     var puzzleIdx = 0;
-    var pixelIdx = 0;
     var recolorIdx = 0;
     var eventIdx = 0;
     final out = <DailyQuestTask>[];
@@ -363,13 +333,6 @@ class DailyQuestService extends ChangeNotifier {
             kind: DailyQuestTaskKind.placeSticker,
             pageId: id,
           );
-        case DailyQuestTaskKind.pixel:
-          if (pixelIdx >= pixelReady.length) return null;
-          return DailyQuestTask(
-            slotId: 'pixel_${out.length}',
-            kind: DailyQuestTaskKind.pixel,
-            pageId: pixelReady[pixelIdx++],
-          );
         case DailyQuestTaskKind.recolor:
           if (recolorIdx >= finished.length) return null;
           return DailyQuestTask(
@@ -397,13 +360,6 @@ class DailyQuestService extends ChangeNotifier {
             kind: DailyQuestTaskKind.coloringThreeStar,
             pageId: coloring[colorIdx++],
           );
-        case DailyQuestTaskKind.pixelThreeStar:
-          if (pixelIdx >= pixelReady.length) return null;
-          return DailyQuestTask(
-            slotId: 'pixel3_${out.length}',
-            kind: DailyQuestTaskKind.pixelThreeStar,
-            pageId: pixelReady[pixelIdx++],
-          );
         case DailyQuestTaskKind.eventFinish:
           if (eventIdx >= events.length) return null;
           return DailyQuestTask(
@@ -421,10 +377,9 @@ class DailyQuestService extends ChangeNotifier {
       }
     }
 
-    // Schwere/leichte Spezial-Tasks nur alle 2–3 Tage (versetzt, nicht am selben Tag).
+    // Spezial-Tasks nur alle 2–3 Tage (versetzt, nicht am selben Tag).
     final dayOrd = _dayOrdinal(seed);
     final allowWatchAd = dayOrd % 3 == 0;
-    final allowPixelQuest = dayOrd % 3 == 1;
 
     // Wiederkehrende Daily-Ideen — je Typ höchstens einmal.
     final kindPool = <DailyQuestTaskKind>[
@@ -432,24 +387,12 @@ class DailyQuestService extends ChangeNotifier {
       DailyQuestTaskKind.placeSticker,
       if (allowWatchAd) DailyQuestTaskKind.watchAd,
       if (puzzles.isNotEmpty) DailyQuestTaskKind.puzzle,
-      // Dot Art: max. 1 Task/Tag, und nur an erlaubten Tagen (außer offenes Bild).
-      if (allowPixelQuest && pixelReady.isNotEmpty)
-        (rng.nextBool()
-            ? DailyQuestTaskKind.pixel
-            : DailyQuestTaskKind.pixelThreeStar),
       if (finished.isNotEmpty) DailyQuestTaskKind.recolor,
       if (coloring.isNotEmpty) DailyQuestTaskKind.coloringThreeStar,
       if (events.isNotEmpty) DailyQuestTaskKind.eventFinish,
       if (hasStarLockedContent) DailyQuestTaskKind.unlockChoice,
       if (adventDoorAvailable) DailyQuestTaskKind.adventDoor,
     ]..shuffle(rng);
-
-    // Offenes Dot Art → „fertigmachen“ trotzdem priorisieren (auch an Off-Tagen).
-    if (hasOpenPixel) {
-      kindPool.remove(DailyQuestTaskKind.pixel);
-      kindPool.remove(DailyQuestTaskKind.pixelThreeStar);
-      kindPool.insert(0, DailyQuestTaskKind.pixel);
-    }
 
     for (final kind in kindPool) {
       if (out.length >= targetCount) break;
@@ -536,22 +479,6 @@ class DailyQuestService extends ChangeNotifier {
     var justCompleted = false;
     for (final t in _tasks) {
       if (!t.isPlaceSticker || t.pageId != pageId) continue;
-      if (await _markSlotDone(t)) justCompleted = true;
-    }
-    return justCompleted;
-  }
-
-  /// Pixelart-Bild fertig.
-  Future<bool> markPixelDone(String pageId, {int rating = 1}) async {
-    var justCompleted = false;
-    for (final t in _tasks) {
-      if (t.pageId != pageId) continue;
-      if (t.isPixelThreeStar) {
-        if (rating < 3) continue;
-        if (await _markSlotDone(t)) justCompleted = true;
-        continue;
-      }
-      if (!t.isPixel) continue;
       if (await _markSlotDone(t)) justCompleted = true;
     }
     return justCompleted;
@@ -720,8 +647,6 @@ class DailyQuestService extends ChangeNotifier {
   Future<void> repairIfNeeded({
     List<String> freeColoringIds = const [],
     List<String> freePuzzleIds = const [],
-    List<String> pixelReadyIds = const [],
-    List<String> pixelInProgressIds = const [],
     List<String> finishedColoringIds = const [],
     List<String> eventColoringIds = const [],
     bool hasStarLockedContent = false,
@@ -731,8 +656,6 @@ class DailyQuestService extends ChangeNotifier {
     await load(
       freeColoringIds: freeColoringIds,
       freePuzzleIds: freePuzzleIds,
-      pixelReadyIds: pixelReadyIds,
-      pixelInProgressIds: pixelInProgressIds,
       finishedColoringIds: finishedColoringIds,
       eventColoringIds: eventColoringIds,
       hasStarLockedContent: hasStarLockedContent,
@@ -778,10 +701,10 @@ class DailyQuestService extends ChangeNotifier {
         allPuzzle: [for (final p in puzzles) p.id],
       );
       if (!context.mounted) return;
-      final pixelIds =
-          context.read<PixelReadyStore>().ids.toList(growable: false);
-      final pixelInProgress =
-          context.read<PixelProgressStore>().inProgressIds;
+      final finishedIds = context
+          .read<ColoringProgressStore>()
+          .progressIds
+          .toList(growable: false);
       final wallet = context.read<StarWalletStore>();
       final hasLocked = hasStarLockedContent(
         wallet: wallet,
@@ -802,9 +725,7 @@ class DailyQuestService extends ChangeNotifier {
       _tasks = _generate(
         freeColoringIds: pools.coloring,
         freePuzzleIds: pools.puzzle,
-        pixelReadyIds: pixelIds,
-        pixelInProgressIds: pixelInProgress,
-        finishedColoringIds: pixelIds,
+        finishedColoringIds: finishedIds,
         eventColoringIds: eventIds,
         hasStarLockedContent: hasLockedAny,
         adventDoorAvailable: adventDoorAvailableNow(),

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -13,16 +12,10 @@ import '../data/puzzle_images_loader.dart';
 import '../data/sticker_catalog.dart';
 import '../l10n/app_strings.dart';
 import '../models/coloring_page.dart';
-import '../models/pixel_puzzle.dart';
-import '../painting/colored_png_probe.dart';
-import '../providers/coloring_progress_store.dart';
 import '../providers/favorites_store.dart';
-import '../providers/pixel_progress_store.dart';
-import '../providers/pixel_ready_store.dart';
 import '../providers/recent_content_store.dart';
 import '../providers/star_wallet_store.dart';
 import '../providers/sticker_collection_store.dart';
-import '../services/ads_service.dart';
 import '../services/advent_service.dart';
 import '../services/analytics_service.dart';
 import '../services/audio_service.dart';
@@ -43,7 +36,9 @@ import '../widgets/daily_quest_reward.dart';
 import '../widgets/event_hub_portal.dart';
 import '../widgets/star_balance_pill.dart';
 import '../widgets/star_earn_overlay.dart';
+import '../widgets/silvester_gift_overlay.dart';
 import '../widgets/sticker_album_overlay.dart';
+import '../widgets/sticker_daily_gift_overlay.dart';
 import '../widgets/welcome_portal_overlay.dart';
 import '../widgets/winter_atmosphere_overlay.dart';
 import 'advent_calendar_screen.dart';
@@ -51,7 +46,6 @@ import 'coloring_preview_screen.dart';
 import 'event_pack_gallery_screen.dart';
 import 'event_world_hub_screen.dart';
 import 'favorites_screen.dart';
-import 'pixel_paint_screen.dart';
 import 'print_templates_screen.dart';
 import 'puzzle_screen.dart';
 import 'settings_screen.dart';
@@ -67,7 +61,6 @@ class HubScreen extends StatefulWidget {
   static const coloringLogo = 'assets/images/malen_favorit.png';
   static const puzzleLogo = 'assets/images/puzzle_favorit.png';
   static const eventsLogo = 'assets/images/events-button.png';
-  static const pixelLogo = 'assets/images/pixelart_hub.png';
   /// Neben dem Stickeralbum — Datei ersetzen, wenn neues Asset fertig ist.
   static const adventButtonAsset = 'assets/images/advent_menu_button.png';
 
@@ -87,10 +80,14 @@ class _HubScreenState extends State<HubScreen>
   bool _showWelcome = false;
   bool _showAlbum = false;
   bool _flushingCelebrations = false;
+  bool _seasonalGiftShowing = false;
   StickerAlbumKind _albumKind = StickerAlbumKind.classic;
   int _heardGeneration = -1;
+  String _heardAdventUnlockKey = '';
 
   Future<_HubCatalog>? _catalogFuture;
+  /// Letzter erfolgreicher Katalog — Reload ohne Spinner/Flicker.
+  _HubCatalog? _catalog;
   final _homeScroll = ScrollController();
   final _puzzleGridScroll = ScrollController();
   final _puzzleRowScroll = ScrollController();
@@ -105,6 +102,8 @@ class _HubScreenState extends State<HubScreen>
     _reloadCatalog();
     _heardGeneration = RemotePackService.instance.generation;
     RemotePackService.instance.addListener(_onRemoteChanged);
+    _heardAdventUnlockKey = _adventUnlockKey();
+    AdventService.instance.addListener(_onAdventChanged);
     _fadeController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
@@ -115,11 +114,18 @@ class _HubScreenState extends State<HubScreen>
     );
     _fadeController.forward();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(_maybeShowWelcome());
+      unawaited(_bootHubOverlays());
       unawaited(
         NotificationService.instance.scheduleGentleReminders(context),
       );
     });
+  }
+
+  /// Welcome zuerst, danach Saison-Geschenkbox (1. Advent / Silvester).
+  Future<void> _bootHubOverlays() async {
+    await _maybeShowWelcome();
+    if (!mounted || _showWelcome) return;
+    await _maybeShowSeasonalGifts();
   }
 
   void _onRemoteChanged() {
@@ -131,6 +137,22 @@ class _HubScreenState extends State<HubScreen>
     unawaited(context.read<StickerCollectionStore>().reloadCatalog());
   }
 
+  String _adventUnlockKey() {
+    final advent = AdventService.instance;
+    final coloring = advent.unlockedColoringIds.toList()..sort();
+    final puzzles = advent.unlockedPuzzleIds.toList()..sort();
+    return '${coloring.join(',')}|${puzzles.join(',')}';
+  }
+
+  /// Advent-Freischaltung → Event-Katalog neu bauen (sonst bleibt Geschenk versteckt).
+  void _onAdventChanged() {
+    if (!mounted) return;
+    final key = _adventUnlockKey();
+    if (key == _heardAdventUnlockKey) return;
+    _heardAdventUnlockKey = key;
+    setState(_reloadCatalog);
+  }
+
   void _reloadCatalog() {
     _catalogFuture = _loadCatalog();
   }
@@ -139,7 +161,9 @@ class _HubScreenState extends State<HubScreen>
     final tags = await EventTags.load();
     final coloring = await loadColoringCatalog(shuffle: false);
     final puzzle = await loadPuzzleCatalog(shuffle: false);
-    return _HubCatalog(tags: tags, coloring: coloring, puzzle: puzzle);
+    final catalog = _HubCatalog(tags: tags, coloring: coloring, puzzle: puzzle);
+    _catalog = catalog;
+    return catalog;
   }
 
   Future<void> _maybeShowWelcome() async {
@@ -158,6 +182,74 @@ class _HubScreenState extends State<HubScreen>
     } catch (_) {}
     if (!mounted) return;
     setState(() => _showWelcome = false);
+    await _maybeShowSeasonalGifts();
+  }
+
+  Future<void> _maybeShowSeasonalGifts() async {
+    await _maybeShowFirstAdventGift();
+    if (!mounted) return;
+    await _maybeShowSilvesterGift();
+  }
+
+  /// 1. Adventssonntag: Weihnachtsbox mit Advent-1-Sticker (+ Puzzle) sofort im Hub.
+  Future<void> _maybeShowFirstAdventGift() async {
+    if (!mounted || _showWelcome || _seasonalGiftShowing) return;
+    // Datum zuerst — kein schweres Sticker-Reload an normalen Tagen.
+    if (!AdventService.isFirstAdventDay()) return;
+    final store = context.read<StickerCollectionStore>();
+    if (!store.isReady) await store.load();
+    if (!mounted) return;
+    final sticker = store.firstAdventGiftSticker;
+    if (sticker == null) return;
+
+    _seasonalGiftShowing = true;
+    final t = AppStrings.of(context);
+    try {
+      await showGeneralDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        barrierColor: Colors.black54,
+        pageBuilder: (ctx, _, _) => StickerDailyGiftOverlay(
+          choices: [sticker],
+          forPaint: true,
+          source: 'first_advent',
+          title: t.adventHappyHolidays,
+          subtitle: t.adventTapBox,
+          revealTitle: t.newSticker,
+          onClosed: () => Navigator.of(ctx).maybePop(),
+        ),
+      );
+    } finally {
+      _seasonalGiftShowing = false;
+    }
+    if (!mounted) return;
+    // Puzzle erscheint erst nach Unlock im Event-Katalog.
+    setState(_reloadCatalog);
+  }
+
+  /// 31.12.: Silvester-Box direkt nach App-Start / Hub — nicht erst nach Daily.
+  Future<void> _maybeShowSilvesterGift() async {
+    if (!mounted || _showWelcome || _seasonalGiftShowing) return;
+    if (!AdventService.isNewYearsEve()) return;
+    final store = context.read<StickerCollectionStore>();
+    if (!store.isReady) await store.load();
+    if (!mounted || !store.canUseSilvesterGiftBox) return;
+
+    _seasonalGiftShowing = true;
+    try {
+      await showGeneralDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        barrierColor: Colors.black54,
+        pageBuilder: (ctx, _, _) => SilvesterGiftOverlay(
+          onClosed: () => Navigator.of(ctx).maybePop(),
+        ),
+      );
+    } finally {
+      _seasonalGiftShowing = false;
+    }
+    if (!mounted) return;
+    setState(_reloadCatalog);
   }
 
   @override
@@ -173,6 +265,7 @@ class _HubScreenState extends State<HubScreen>
   void dispose() {
     appRouteObserver.unsubscribe(this);
     RemotePackService.instance.removeListener(_onRemoteChanged);
+    AdventService.instance.removeListener(_onAdventChanged);
     _fadeController.dispose();
     _homeScroll.dispose();
     _puzzleGridScroll.dispose();
@@ -198,6 +291,10 @@ class _HubScreenState extends State<HubScreen>
     if (!mounted || _flushingCelebrations) return;
     _flushingCelebrations = true;
     try {
+      // Saison-Box (1. Advent / Silvester) hat Vorrang vor Daily-Belohnung.
+      await _maybeShowSeasonalGifts();
+      if (!mounted) return;
+
       final quest = context.read<DailyQuestService>();
       final wallet = context.read<StarWalletStore>();
       final pending = await quest.takePendingHubCelebration();
@@ -240,7 +337,6 @@ class _HubScreenState extends State<HubScreen>
         builder: (_) => screen,
       ),
     );
-    if (mounted) await _flushHubCelebrations();
   }
 
   void _openAlbumKind(StickerAlbumKind kind) {
@@ -252,7 +348,7 @@ class _HubScreenState extends State<HubScreen>
   }
 
   void _openAdvent() {
-    _open(const AdventCalendarScreen(), world: 'advent');
+    unawaited(_open(const AdventCalendarScreen(), world: 'advent'));
   }
 
   void _openPrint() {
@@ -268,7 +364,6 @@ class _HubScreenState extends State<HubScreen>
         builder: (_) => const SettingsScreen(),
       ),
     );
-    if (mounted) await _flushHubCelebrations();
   }
 
   Future<void> _openColoring(ColoringPage page) async {
@@ -284,7 +379,6 @@ class _HubScreenState extends State<HubScreen>
         builder: (_) => ColoringPreviewScreen(page: page),
       ),
     );
-    if (mounted) await _flushHubCelebrations();
   }
 
   Future<void> _openPuzzle(ColoringPage page) async {
@@ -300,7 +394,6 @@ class _HubScreenState extends State<HubScreen>
         builder: (_) => PuzzleScreen(puzzle: page),
       ),
     );
-    if (mounted) await _flushHubCelebrations();
   }
 
   void _selectTab(int i) {
@@ -314,53 +407,6 @@ class _HubScreenState extends State<HubScreen>
         3 => 'hub_events',
         _ => 'hub_favorites',
       },
-    );
-  }
-
-  Future<void> _openPixel(ColoringPage page) async {
-    HapticFeedback.selectionClick();
-    final readyStore = context.read<PixelReadyStore>();
-    final store = context.read<PixelProgressStore>();
-    final coloringProgress = context.read<ColoringProgressStore>();
-    if (!readyStore.isPaintUnlocked(page.id)) {
-      await AdsService.showEventContentUnlockInterstitial();
-      if (!mounted) return;
-      await readyStore.unlockPaint(page.id);
-    }
-    if (!mounted) return;
-    final existing = await store.loadSnapshot(page.id);
-    final sourceBytes = await coloringProgress.loadProgressBytes(page.id);
-    if (!mounted) return;
-    if (sourceBytes == null ||
-        !await ColoredPngProbe.hasFillColors(sourceBytes)) {
-      if (!mounted) return;
-      final wallet = context.read<StarWalletStore>();
-      await readyStore.revokeReady(page.id);
-      await store.clearProgress(page.id);
-      // Sonst holt syncFromCompletedColoring die ID über stale Rating ≥ 3 zurück.
-      await wallet.clearColoringRating(page.id);
-      if (!mounted) return;
-      HapticFeedback.selectionClick();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppStrings.of(context).pixelNeedsColoring)),
-      );
-      return;
-    }
-    PixelProgressSnapshot? resume;
-    if (existing != null && !existing.completed && existing.filledCount > 0) {
-      resume = existing;
-    } else if (existing != null) {
-      await store.clearProgress(page.id);
-    }
-    if (!mounted) return;
-    await _open(
-      PixelPaintScreen(
-        page: page,
-        difficulty: PixelDifficulty.standard,
-        sourceBytes: sourceBytes,
-        resumeSnapshot: resume,
-      ),
-      world: 'pixel',
     );
   }
 
@@ -385,7 +431,6 @@ class _HubScreenState extends State<HubScreen>
         ),
       ),
     );
-    if (mounted) await _flushHubCelebrations();
   }
 
   @override
@@ -393,6 +438,8 @@ class _HubScreenState extends State<HubScreen>
     final t = AppStrings.of(context);
 
     final winterUi = AdventService.isWinterHubUi();
+    final screen = MediaQuery.sizeOf(context);
+    final dpr = MediaQuery.devicePixelRatioOf(context);
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
@@ -403,6 +450,8 @@ class _HubScreenState extends State<HubScreen>
                 : HubScreen.backgroundAsset,
             fit: BoxFit.cover,
             alignment: Alignment.center,
+            cacheWidth: (screen.width * dpr).round(),
+            cacheHeight: (screen.height * dpr).round(),
           ),
           if (winterUi) const WinterAtmosphereOverlay(),
           FadeTransition(
@@ -424,7 +473,6 @@ class _HubScreenState extends State<HubScreen>
                             ? () => _openAlbumKind(StickerAlbumKind.winter)
                             : null,
                         onAdvent: winterUi ? _openAdvent : null,
-                        onAdventLongPress: null,
                         onPrint: _openPrint,
                         onSettings: _openSettings,
                       ),
@@ -446,8 +494,9 @@ class _HubScreenState extends State<HubScreen>
                                 ),
                                 future: _catalogFuture,
                                 builder: (context, snapshot) {
-                                  if (snapshot.connectionState !=
-                                      ConnectionState.done) {
+                                  // Alten Katalog behalten — kein Spinner-Flicker beim Reload.
+                                  final data = snapshot.data ?? _catalog;
+                                  if (data == null) {
                                     return const Center(
                                       child: SizedBox(
                                         width: 34,
@@ -455,18 +504,6 @@ class _HubScreenState extends State<HubScreen>
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2.4,
                                           color: Color(0xFFE8EEF8),
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                  final data = snapshot.data;
-                                  if (data == null) {
-                                    return const Center(
-                                      child: Text(
-                                        'No content found',
-                                        style: TextStyle(
-                                          color: Colors.white70,
-                                          fontSize: 16,
                                         ),
                                       ),
                                     );
@@ -480,7 +517,6 @@ class _HubScreenState extends State<HubScreen>
                                         categoryTitle: t.puzzle,
                                         showEventHubs: false,
                                         showCategoryTitle: false,
-                                        includePastEventPages: false,
                                         showPreviewButton: true,
                                         onOpenPage: _openPuzzle,
                                         gridScroll: _puzzleGridScroll,
@@ -493,7 +529,6 @@ class _HubScreenState extends State<HubScreen>
                                         categoryTitle: t.color,
                                         showEventHubs: false,
                                         showCategoryTitle: false,
-                                        includePastEventPages: false,
                                         onOpenPage: _openColoring,
                                         gridScroll: _colorGridScroll,
                                         rowScroll: _colorRowScroll,
@@ -517,7 +552,6 @@ class _HubScreenState extends State<HubScreen>
                                         scrollController: _homeScroll,
                                         onOpenColoring: _openColoring,
                                         onOpenPuzzle: _openPuzzle,
-                                        onOpenPixel: _openPixel,
                                       ),
                                   };
                                 },
@@ -578,13 +612,11 @@ class _HubTopBar extends StatefulWidget {
     required this.onSettings,
     this.onOpenWinterAlbum,
     this.onAdvent,
-    this.onAdventLongPress,
   });
 
   final VoidCallback onOpenClassicAlbum;
   final VoidCallback? onOpenWinterAlbum;
   final VoidCallback? onAdvent;
-  final VoidCallback? onAdventLongPress;
   final VoidCallback onPrint;
   final VoidCallback onSettings;
 
@@ -655,7 +687,6 @@ class _HubTopBarState extends State<_HubTopBar> {
                           SizedBox(width: albumAdventGap),
                           _AdventMenuButton(
                             onPressed: widget.onAdvent!,
-                            onLongPress: widget.onAdventLongPress,
                             compact: tight,
                             micro: micro,
                           ),
@@ -756,6 +787,9 @@ class _AlbumMenuPill extends StatelessWidget {
                     height: choiceSize,
                     fit: BoxFit.contain,
                     filterQuality: FilterQuality.medium,
+                    cacheWidth: (choiceSize *
+                            MediaQuery.devicePixelRatioOf(context))
+                        .round(),
                   ),
                 ),
               ),
@@ -778,6 +812,9 @@ class _AlbumMenuPill extends StatelessWidget {
                   height: iconSize,
                   fit: BoxFit.contain,
                   filterQuality: FilterQuality.medium,
+                  cacheWidth: (iconSize *
+                          MediaQuery.devicePixelRatioOf(context))
+                      .round(),
                 ),
               ),
             ),
@@ -936,6 +973,9 @@ class _HubBottomNav extends StatelessWidget {
                       height: logoSize,
                       fit: BoxFit.contain,
                       filterQuality: FilterQuality.medium,
+                      cacheWidth: (logoSize *
+                              MediaQuery.devicePixelRatioOf(context))
+                          .round(),
                     ),
                   ),
                 ),
@@ -1230,14 +1270,12 @@ class _HomeTab extends StatefulWidget {
     required this.scrollController,
     required this.onOpenColoring,
     required this.onOpenPuzzle,
-    required this.onOpenPixel,
   });
 
   final _HubCatalog catalog;
   final ScrollController scrollController;
   final ValueChanged<ColoringPage> onOpenColoring;
   final ValueChanged<ColoringPage> onOpenPuzzle;
-  final ValueChanged<ColoringPage> onOpenPixel;
 
   @override
   State<_HomeTab> createState() => _HomeTabState();
@@ -1250,7 +1288,6 @@ class _HomeTabState extends State<_HomeTab> {
   String? _previewDayKey;
   List<ColoringPage> _previewPuzzles = const [];
   List<ColoringPage> _previewColoring = const [];
-  List<ColoringPage> _previewPixel = const [];
   List<ColoringPage> _previewFavPuzzles = const [];
   List<ColoringPage> _previewFavColoring = const [];
 
@@ -1337,8 +1374,6 @@ class _HomeTabState extends State<_HomeTab> {
     final recent = context.watch<RecentContentStore>();
     // Advent-Unlocks / Season → Hub neu bauen (Sperren, Event-Zeile).
     context.watch<AdventService>();
-    final pixelReady = context.watch<PixelReadyStore>();
-    final coloringProgress = context.watch<ColoringProgressStore>();
     final allColoring = tags.sortNewestFirst(
       _flatten(widget.catalog.coloring),
       coloring: true,
@@ -1414,29 +1449,20 @@ class _HomeTabState extends State<_HomeTab> {
         allPuzzles.where((p) => !highlightIds.contains(p.id)).toList();
     final regularColoringPool =
         allColoring.where((p) => !highlightIds.contains(p.id)).toList();
-    final readyPixelPool = [
-      for (final p in allColoring)
-        if (pixelReady.isReadyFor(p.id) && coloringProgress.hasProgress(p.id))
-          p,
-    ];
     final dayKey = _todayKey();
     if (_previewDayKey != dayKey) {
       _previewDayKey = dayKey;
       _previewPuzzles = _dailyTake(regularPuzzlesPool, 'puzzle');
       _previewColoring = _dailyTake(regularColoringPool, 'color');
-      _previewPixel = _dailyTake(readyPixelPool, 'pixel');
       _previewFavPuzzles = _dailyTake(favPuzzles, 'fav_puzzle');
       _previewFavColoring = _dailyTake(favColoring, 'fav_color');
     } else {
-      // Pools können nachladen (Favoriten / neu fertige Pixel).
+      // Pools können nachladen (Favoriten).
       if (_previewPuzzles.isEmpty && regularPuzzlesPool.isNotEmpty) {
         _previewPuzzles = _dailyTake(regularPuzzlesPool, 'puzzle');
       }
       if (_previewColoring.isEmpty && regularColoringPool.isNotEmpty) {
         _previewColoring = _dailyTake(regularColoringPool, 'color');
-      }
-      if (_previewPixel.isEmpty && readyPixelPool.isNotEmpty) {
-        _previewPixel = _dailyTake(readyPixelPool, 'pixel');
       }
       if (_previewFavPuzzles.isEmpty && favPuzzles.isNotEmpty) {
         _previewFavPuzzles = _dailyTake(favPuzzles, 'fav_puzzle');
@@ -1475,7 +1501,7 @@ class _HomeTabState extends State<_HomeTab> {
             _HomeRow(
               label: t.puzzle,
               pages: livePuzzlePreview,
-              isNew: (_) => false,
+              isNew: (id) => tags.isNewPuzzle(id),
               isHalloween: (id) => halloweenPuzzle.contains(id),
               requiresAdUnlock: (id) => EventContentGate.isGatedId(
                 tags,
@@ -1490,7 +1516,7 @@ class _HomeTabState extends State<_HomeTab> {
             _HomeRow(
               label: t.color,
               pages: liveColorPreview,
-              isNew: (_) => false,
+              isNew: (id) => tags.isNewColoring(id),
               isHalloween: (id) => halloweenColor.contains(id),
               requiresAdUnlock: (id) => EventContentGate.isGatedId(
                 tags,
@@ -1635,21 +1661,6 @@ class _HomeTabState extends State<_HomeTab> {
             onOpen: widget.onOpenColoring,
           ),
         ],
-        if (_previewPixel.isNotEmpty) ...[
-          _SectionHeader(
-            title: t.readyForPixel,
-            logoAsset: HubScreen.pixelLogo,
-          ),
-          _HomeRow(
-            pages: _previewPixel,
-            isNew: (_) => false,
-            isHalloween: (id) => halloweenColor.contains(id),
-            requiresAdUnlock: (_) => false,
-            favoriteKind: FavoriteKind.coloring,
-            showFavoriteButton: false,
-            onOpen: widget.onOpenPixel,
-          ),
-        ],
       ],
     );
   }
@@ -1676,6 +1687,8 @@ class _SectionHeader extends StatelessWidget {
               height: logoSize,
               fit: BoxFit.contain,
               filterQuality: FilterQuality.medium,
+              cacheWidth:
+                  (logoSize * MediaQuery.devicePixelRatioOf(context)).round(),
             ),
             const SizedBox(width: 12),
           ],
@@ -1724,6 +1737,7 @@ class _HomeRecentRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final layout = AppLayout.of(context);
+    final wallet = context.watch<StarWalletStore>();
     final rowHeight = layout.isLandscape
         ? (size.height * 0.36).clamp(160.0, 260.0)
         : (size.height * 0.24).clamp(148.0, layout.isTablet ? 248.0 : 204.0);
@@ -1757,11 +1771,8 @@ class _HomeRecentRow extends StatelessWidget {
               favoriteKind: kind,
               softShadow: true,
               requiresAdUnlock: requiresAdUnlock(page.id, kind),
-              starLockCost: context.watch<StarWalletStore>().requiresStars(
-                        page.id,
-                        kind,
-                      )
-                  ? context.read<StarWalletStore>().unlockCost(page.id, kind)
+              starLockCost: wallet.requiresStars(page.id, kind)
+                  ? wallet.unlockCost(page.id, kind)
                   : null,
               onTap: () => kind == FavoriteKind.puzzle
                   ? onOpenPuzzle(page)
@@ -1784,7 +1795,6 @@ class _HomeRow extends StatelessWidget {
     required this.onOpen,
     this.label,
     this.showPreviewButton = false,
-    this.showFavoriteButton = true,
   });
 
   final List<ColoringPage> pages;
@@ -1795,12 +1805,12 @@ class _HomeRow extends StatelessWidget {
   final FavoriteKind favoriteKind;
   final ValueChanged<ColoringPage> onOpen;
   final bool showPreviewButton;
-  final bool showFavoriteButton;
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final layout = AppLayout.of(context);
+    final wallet = context.watch<StarWalletStore>();
     // Portrait: etwas höhere Reihen (mehr Fläche), Landscape: flacher.
     final rowHeight = layout.isLandscape
         ? (size.height * 0.36).clamp(160.0, 260.0)
@@ -1846,17 +1856,13 @@ class _HomeRow extends StatelessWidget {
                   page: page,
                   isHalloween: isHalloween(page.id),
                   isNew: isNew(page.id),
-                  showFavoriteButton: showFavoriteButton,
+                  showFavoriteButton: true,
                   showPreviewButton: showPreviewButton,
                   favoriteKind: favoriteKind,
                   softShadow: true,
                   requiresAdUnlock: requiresAdUnlock(page.id),
-                  starLockCost: context
-                          .watch<StarWalletStore>()
-                          .requiresStars(page.id, favoriteKind)
-                      ? context
-                          .read<StarWalletStore>()
-                          .unlockCost(page.id, favoriteKind)
+                  starLockCost: wallet.requiresStars(page.id, favoriteKind)
+                      ? wallet.unlockCost(page.id, favoriteKind)
                       : null,
                   onTap: () => onOpen(page),
                 ),
@@ -1897,6 +1903,8 @@ class _StickerBookButton extends StatelessWidget {
             winter ? winterAsset : classicAsset,
             fit: BoxFit.contain,
             filterQuality: FilterQuality.medium,
+            cacheWidth:
+                (size * MediaQuery.devicePixelRatioOf(context)).round(),
           ),
         ),
       ),
@@ -1907,13 +1915,11 @@ class _StickerBookButton extends StatelessWidget {
 class _AdventMenuButton extends StatefulWidget {
   const _AdventMenuButton({
     required this.onPressed,
-    this.onLongPress,
     this.compact = false,
     this.micro = false,
   });
 
   final VoidCallback onPressed;
-  final VoidCallback? onLongPress;
   final bool compact;
   final bool micro;
 
@@ -1969,7 +1975,6 @@ class _AdventMenuButtonState extends State<_AdventMenuButton>
       label: t.adventCalendar,
       child: GestureDetector(
         onTap: widget.onPressed,
-        onLongPress: widget.onLongPress,
         child: SizedBox(
           width: size,
           height: size,
@@ -2014,6 +2019,9 @@ class _AdventMenuButtonState extends State<_AdventMenuButton>
                     HubScreen.adventButtonAsset,
                     fit: BoxFit.contain,
                     filterQuality: FilterQuality.medium,
+                    cacheWidth: (size *
+                            MediaQuery.devicePixelRatioOf(context))
+                        .round(),
                   ),
                 ),
               ),

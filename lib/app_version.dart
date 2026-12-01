@@ -2,5 +2,5 @@
 class AppVersion {
   AppVersion._();
 
-  static const String name = '2.1.0';
+  static const String name = '2.1.2';
 }

@@ -22,9 +22,13 @@
         "fee_clean_86",
         "fee_clean_87",
         "fee_clean_88",
-        "fee_clean_89"
+        "fee_clean_89",
+        "fee_clean_90",
+        "fee_clean_91",
+        "fee_clean_92"
       ],
       "puzzle_ids": [
+        "nussknackerfee_im_winterballsaal",
         "1_adventpuzzle",
         "2_adventpuzzle",
         "3_adventpuzzle",
@@ -124,6 +128,9 @@
     "fee_clean_33"
   ],
   "featured_coloring": [
+    "fee_clean_90",
+    "fee_clean_91",
+    "fee_clean_92",
     "fee_clean_43",
     "fee_clean_42",
     "fee_clean_41",
@@ -200,6 +207,7 @@
     "7a8e54bf-337c-46c4-a1a1-f0b236b83cc3"
   ],
   "featured_puzzle": [
+    "nussknackerfee_im_winterballsaal",
     "geflugelte_krieger_im_herbstregen",
     "lilia_tanzt_im_herbstregen",
     "lichtfee_im_herbstteich",

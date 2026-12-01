@@ -6,12 +6,11 @@ import '../services/analytics_service.dart';
 
 enum FeedbackSatisfaction { good, okay, bad }
 
-enum FeedbackFavorite { coloring, puzzle, pixel, daily }
+enum FeedbackFavorite { coloring, puzzle, daily }
 
 /// Einmalige Zufriedenheits-Umfrage.
 ///
 /// Trigger: 2× Ausmalen mit 3★ **und** 2× Puzzle mit 3★.
-/// Dot Art zählt nicht.
 ///
 /// Zähler werden beim Level-Abschluss persistiert; das Overlay kann später
 /// (Fertig-Button oder Back während der Feier) erscheinen.

@@ -213,7 +213,7 @@ class ColoringSession extends ChangeNotifier {
   static const star2Coverage = 0.80;
   /// 3★ bei praktisch voll — Sampling + winzige Restflecken erlauben ~2 % Luft.
   static const star3Coverage = 0.98;
-  /// Sticker / Dot Art: gleiche Schwelle wie 3★.
+  /// Sticker-Belohnung: gleiche Schwelle wie 3★.
   static const fullCompleteCoverage = 0.98;
 
   bool get meetsStickerCoverage =>

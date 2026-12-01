@@ -221,10 +221,6 @@ class _FeedbackSurveyOverlayState extends State<FeedbackSurveyOverlay>
                                   t.feedbackFavoritePuzzle
                                 ),
                                 (
-                                  FeedbackFavorite.pixel,
-                                  t.feedbackFavoritePixel
-                                ),
-                                (
                                   FeedbackFavorite.daily,
                                   t.feedbackFavoriteDaily
                                 ),

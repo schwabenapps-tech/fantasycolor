@@ -96,16 +96,28 @@ class EventTags {
   bool isFeaturedPuzzle(String id) => featuredPuzzle.contains(id);
 
   bool isNewColoring(String id, {DateTime? now}) {
-    // Event-Motive (z. B. Merry Christmas) nie unter „Neu“.
+    // Frisch geschenktes Advent-Ausmalbild: NEW in Event-/Home-Liste.
+    if (_isRecentlyUnlockedAdvent(id, coloring: true, now: now)) return true;
+    // Sonstige Event-Motive (z. B. Merry Christmas) nie unter „Neu“.
     if (isEventPage(id, coloring: true)) return false;
     return _isNew(newSinceColoring[id], now: now) ||
         RemotePackService.instance.isNewPage(id, now: now);
   }
 
   bool isNewPuzzle(String id, {DateTime? now}) {
+    if (_isRecentlyUnlockedAdvent(id, coloring: false, now: now)) return true;
     if (isEventPage(id, coloring: false)) return false;
     return _isNew(newSincePuzzle[id], now: now) ||
         RemotePackService.instance.isNewPage(id, now: now);
+  }
+
+  bool _isRecentlyUnlockedAdvent(
+    String id, {
+    required bool coloring,
+    DateTime? now,
+  }) {
+    final at = AdventService.instance.unlockedAt(id, coloring: coloring);
+    return _isNew(at, now: now);
   }
 
   DateTime? coloringAddedAt(String id) => newSinceColoring[id];
@@ -170,9 +182,17 @@ class EventTags {
   DateTime? addedAt(String id, {required bool coloring}) {
     final fromTags = coloring ? newSinceColoring[id] : newSincePuzzle[id];
     final fromRemote = RemotePackService.instance.pageAddedAt(id);
-    if (fromTags == null) return fromRemote;
-    if (fromRemote == null) return fromTags;
-    return fromTags.isAfter(fromRemote) ? fromTags : fromRemote;
+    // Advent-Geschenk: Unlock-Zeitpunkt → frisch freigeschaltet = ganz vorne.
+    final fromAdvent =
+        AdventService.instance.unlockedAt(id, coloring: coloring);
+    DateTime? best = fromTags;
+    if (fromRemote != null && (best == null || fromRemote.isAfter(best))) {
+      best = fromRemote;
+    }
+    if (fromAdvent != null && (best == null || fromAdvent.isAfter(best))) {
+      best = fromAdvent;
+    }
+    return best;
   }
 
   bool isEventPage(String id, {required bool coloring}) {

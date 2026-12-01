@@ -73,38 +73,11 @@ class PaintSwatch {
     required this.id,
     required this.color,
     required this.category,
-    this.number,
   });
 
   final String id;
   final Color color;
   final PaintCategory category;
-
-  /// Nur bei Pixel-/Malen-nach-Zahlen: Nummer auf dem Feld (1…n).
-  final int? number;
-
-  bool get isNumbered => number != null;
-}
-
-/// Filter im Malbereich: klassisch vs. Pixel nach Zahlen.
-enum MalenFilter {
-  einfach,
-  fortgeschritten;
-
-  String get label => switch (this) {
-        MalenFilter.einfach => 'Simple',
-        MalenFilter.fortgeschritten => 'Pixel Art',
-      };
-
-  String get hint => switch (this) {
-        MalenFilter.einfach => 'Color with brush & pen',
-        MalenFilter.fortgeschritten => 'Pixel · paint by numbers',
-      };
-
-  IconData get icon => switch (this) {
-        MalenFilter.einfach => Icons.brush_rounded,
-        MalenFilter.fortgeschritten => Icons.grid_on_rounded,
-      };
 }
 
 /// Feste Fantasy-Paletten je Kategorie + dynamische Bild-Paletten.
@@ -129,22 +102,6 @@ class PaintCatalog {
   static List<PaintSwatch> get allSwatches => [
         for (final category in categories) ...swatchesFor(category),
       ];
-
-  /// Nummerierte Swatches aus den echten Farben eines Pixelbilds.
-  ///
-  /// Erscheinen in der Leiste wie normale Paint colors — aber nur die
-  /// Farben, die für genau dieses Bild vorgesehen sind.
-  static List<PaintSwatch> numberedFromImageColors(List<Color> colors) {
-    return [
-      for (var i = 0; i < colors.length; i++)
-        PaintSwatch(
-          id: 'pixel_img_${i + 1}',
-          color: colors[i],
-          category: PaintCategory.solid,
-          number: i + 1,
-        ),
-    ];
-  }
 
   static const Map<PaintCategory, List<Color>> _colors = {
     PaintCategory.solid: [

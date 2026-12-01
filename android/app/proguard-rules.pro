@@ -6,6 +6,10 @@
 -keep class io.flutter.** { *; }
 -keep class io.flutter.plugins.** { *; }
 
+# Flutter Deferred Components referenzieren alte Play Core APIs (nicht gebündelt).
+-dontwarn com.google.android.play.core.**
+-dontwarn com.google.android.play.core.tasks.**
+
 # Gson TypeToken (flutter_local_notifications u. a.)
 # Ohne Signature/Keep: RuntimeException "Missing type parameter."
 # Angelehnt an flutter_local_notifications example + Gson ≥2.11 Consumer-Rules.

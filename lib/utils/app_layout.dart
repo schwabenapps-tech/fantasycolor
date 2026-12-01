@@ -64,7 +64,7 @@ class AppLayout {
 
   double get hubMaxCardWidth => isTablet ? 280.0 : double.infinity;
 
-  /// Untere Farbleiste beim Ausmalen / Pixelart.
+  /// Untere Farbleiste beim Ausmalen.
   double get paintBarHeight => isTablet ? 100.0 : 92.0;
 
   double get puzzleTrayHeight => isTablet ? 160.0 : 142.0;

@@ -17,9 +17,6 @@ import 'firebase_options.dart';
 import 'providers/coloring_progress_store.dart';
 import 'providers/favorites_store.dart';
 import 'providers/feedback_survey_store.dart';
-import 'providers/pixel_mode_unlock_store.dart';
-import 'providers/pixel_progress_store.dart';
-import 'providers/pixel_ready_store.dart';
 import 'providers/recent_content_store.dart';
 import 'providers/star_wallet_store.dart';
 import 'providers/sticker_collection_store.dart';
@@ -80,9 +77,6 @@ Future<void> main() async {
 
   final favorites = FavoritesStore();
   final progress = ColoringProgressStore();
-  final pixelUnlock = PixelModeUnlockStore();
-  final pixelProgress = PixelProgressStore();
-  final pixelReady = PixelReadyStore();
   final stickers = StickerCollectionStore();
   final recent = RecentContentStore();
   final stars = StarWalletStore();
@@ -96,16 +90,15 @@ Future<void> main() async {
     unawaited(StreakService.instance.load());
     unawaited(NotificationService.instance.initialize());
     unawaited(favorites.load());
-    unawaited(progress.load());
-    unawaited(pixelUnlock.load());
-    unawaited(pixelProgress.load());
-    unawaited(pixelReady.load());
+    final progressLoad = progress.load();
+    unawaited(progressLoad);
     unawaited(recent.load());
-    unawaited(stars.load());
+    final starsLoad = stars.load();
+    unawaited(starsLoad);
     unawaited(feedbackSurvey.load());
     unawaited(() async {
       await stickers.load();
-      await RemotePackService.instance.sync();
+      await RemotePackService.instance.sync(force: true);
       await stickers.reloadCatalog();
       final coloring = await loadColoringPages(shuffle: false);
       final puzzles = await loadPuzzleImages(shuffle: false);
@@ -113,11 +106,10 @@ Future<void> main() async {
         allColoring: [for (final p in coloring) p.id],
         allPuzzle: [for (final p in puzzles) p.id],
       );
-      await pixelReady.load();
-      await pixelProgress.load();
-      await stars.load();
-      final readyIds = pixelReady.ids.toList(growable: false);
-      final inProgressIds = pixelProgress.inProgressIds;
+      // Einmal laden (nicht doppelt) — auf denselben Future warten.
+      await progressLoad;
+      await starsLoad;
+      final finishedIds = progress.progressIds.toList(growable: false);
       final hasLocked = DailyQuestService.hasStarLockedContent(
         wallet: stars,
         allColoring: [for (final p in coloring) p.id],
@@ -127,9 +119,7 @@ Future<void> main() async {
       await dailyQuest.load(
         freeColoringIds: pools.coloring,
         freePuzzleIds: pools.puzzle,
-        pixelReadyIds: readyIds,
-        pixelInProgressIds: inProgressIds,
-        finishedColoringIds: readyIds,
+        finishedColoringIds: finishedIds,
         eventColoringIds: eventIds,
         hasStarLockedContent: hasLocked,
         adventDoorAvailable: DailyQuestService.adventDoorAvailableNow(),
@@ -142,9 +132,6 @@ Future<void> main() async {
     FantasyColorApp(
       favorites: favorites,
       progress: progress,
-      pixelUnlock: pixelUnlock,
-      pixelProgress: pixelProgress,
-      pixelReady: pixelReady,
       stickers: stickers,
       recent: recent,
       stars: stars,
@@ -179,9 +166,6 @@ class FantasyColorApp extends StatefulWidget {
     super.key,
     this.favorites,
     this.progress,
-    this.pixelUnlock,
-    this.pixelProgress,
-    this.pixelReady,
     this.stickers,
     this.recent,
     this.stars,
@@ -192,9 +176,6 @@ class FantasyColorApp extends StatefulWidget {
   /// Wenn null (z. B. Tests), werden leere Stores erzeugt.
   final FavoritesStore? favorites;
   final ColoringProgressStore? progress;
-  final PixelModeUnlockStore? pixelUnlock;
-  final PixelProgressStore? pixelProgress;
-  final PixelReadyStore? pixelReady;
   final StickerCollectionStore? stickers;
   final RecentContentStore? recent;
   final StarWalletStore? stars;
@@ -214,12 +195,6 @@ class _FantasyColorAppState extends State<FantasyColorApp>
       widget.favorites ?? FavoritesStore();
   late final ColoringProgressStore _progress =
       widget.progress ?? ColoringProgressStore();
-  late final PixelModeUnlockStore _pixelUnlock =
-      widget.pixelUnlock ?? PixelModeUnlockStore();
-  late final PixelProgressStore _pixelProgress =
-      widget.pixelProgress ?? PixelProgressStore();
-  late final PixelReadyStore _pixelReady =
-      widget.pixelReady ?? PixelReadyStore();
   late final StickerCollectionStore _stickers =
       widget.stickers ?? StickerCollectionStore();
   late final RecentContentStore _recent =
@@ -279,10 +254,14 @@ class _FantasyColorAppState extends State<FantasyColorApp>
         unawaited(AudioService.instance.resumeFromBackground());
         unawaited(WakelockPlus.enable());
         unawaited(AppUpdateService.instance.check(forceRefresh: true));
-        // Neue Remote-Packs (Coloring/Puzzle/Stickers) ohne App-Neustart ziehen.
+        // Remote-Packs gedrosselt syncen; Stickers nur bei neuer Generation.
         unawaited(() async {
-          await RemotePackService.instance.sync();
-          await _stickers.reloadCatalog();
+          final remote = RemotePackService.instance;
+          final before = remote.generation;
+          await remote.sync();
+          if (remote.generation != before) {
+            await _stickers.reloadCatalog();
+          }
         }());
     }
   }
@@ -307,9 +286,6 @@ class _FantasyColorAppState extends State<FantasyColorApp>
       providers: [
         ChangeNotifierProvider.value(value: _favorites),
         ChangeNotifierProvider.value(value: _progress),
-        ChangeNotifierProvider.value(value: _pixelUnlock),
-        ChangeNotifierProvider.value(value: _pixelProgress),
-        ChangeNotifierProvider.value(value: _pixelReady),
         ChangeNotifierProvider.value(value: _stickers),
         ChangeNotifierProvider.value(value: _recent),
         ChangeNotifierProvider.value(value: _stars),

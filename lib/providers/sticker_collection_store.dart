@@ -266,6 +266,19 @@ class StickerCollectionStore extends ChangeNotifier {
     return dailyOfferPool().isNotEmpty;
   }
 
+  /// 1.-Advent-Geschenkbox noch ausstehend (Sticker nicht im Besitz).
+  bool get hasPendingFirstAdventGift {
+    if (!_ready || _catalog == null) return false;
+    if (!AdventService.isFirstAdventDay()) return false;
+    final id = AdventService.firstAdventStickerId;
+    return !_owned.contains(id) && _catalog!.byId(id) != null;
+  }
+
+  StickerEntry? get firstAdventGiftSticker {
+    if (!hasPendingFirstAdventGift) return null;
+    return _catalog!.byId(AdventService.firstAdventStickerId);
+  }
+
   List<StickerEntry> unownedStickers({StickerAlbumKind? album}) {
     final cat = _catalog;
     if (cat == null) return const [];

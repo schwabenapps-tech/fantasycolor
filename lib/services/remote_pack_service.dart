@@ -54,10 +54,22 @@ class RemotePackService extends ChangeNotifier {
   /// Remote-Seiten-ID → Datum, ab dem sie als „neu“ gelten.
   Map<String, DateTime> _newSince = {};
 
-  bool _indexLoaded = false;
+  /// Cache für [pageAddedAt] / [isNewPage] — kein O(Packs×Files) pro Kachel.
+  Map<String, DateTime> _pageAddedAtIndex = {};
 
-  Future<void> sync() async {
+  bool _indexLoaded = false;
+  DateTime? _lastSyncAt;
+
+  /// Mindestabstand zwischen Resume-Syncs (Kaltstart / force ignoriert das).
+  static const syncThrottle = Duration(minutes: 15);
+
+  Future<void> sync({bool force = false}) async {
     if (_syncing) return;
+    if (!force &&
+        _lastSyncAt != null &&
+        DateTime.now().difference(_lastSyncAt!) < syncThrottle) {
+      return;
+    }
     _syncing = true;
     _downloading = false;
     _downloadDone = 0;
@@ -143,7 +155,9 @@ class RemotePackService extends ChangeNotifier {
 
       _packs = remote.packs;
       _rebuildPageLocks();
+      _rebuildPageAddedAtIndex();
       _indexLoaded = true;
+      _lastSyncAt = DateTime.now();
       final afterSignature = _packsSignature(_packs);
       if (changed || beforeSignature != afterSignature) {
         _generation++;
@@ -162,21 +176,7 @@ class RemotePackService extends ChangeNotifier {
   /// Bundle-Stems (`fee_clean_*`) werden absichtlich nicht markiert.
   bool isNewPage(String pageId, {DateTime? now}) {
     if (!_isRemoteStyleId(pageId)) return false;
-
-    final stored = _newSince[pageId];
-    if (_isWithinNewBadge(stored, now: now)) return true;
-
-    for (final pack in _packs) {
-      // Event-Packs: nie unter Home-„Neu“ — nur im Event-Hub.
-      if (pack.startsAt != null || pack.endsAt != null) continue;
-      final released = pack.releasedAt;
-      if (!_isWithinNewBadge(released, now: now)) continue;
-      for (final relative in pack.files) {
-        if (!_isTrackedRemoteFile(relative)) continue;
-        if (remotePageId(pack.id, relative) == pageId) return true;
-      }
-    }
-    return false;
+    return _isWithinNewBadge(pageAddedAt(pageId), now: now);
   }
 
   RemotePack? packForPage(String pageId) {
@@ -230,6 +230,26 @@ class RemotePackService extends ChangeNotifier {
         _pageLocks[id] = lock;
       }
     }
+  }
+
+  void _rebuildPageAddedAtIndex() {
+    final index = <String, DateTime>{..._newSince};
+    for (final pack in _packs) {
+      // Event-Packs: nie unter Home-„Neu“ / Sort-Boost über released_at.
+      if (pack.startsAt != null || pack.endsAt != null) continue;
+      final released = pack.releasedAt;
+      if (released == null) continue;
+      final day = DateTime(released.year, released.month, released.day);
+      for (final relative in pack.files) {
+        if (!_isTrackedRemoteFile(relative)) continue;
+        final id = remotePageId(pack.id, relative);
+        final prev = index[id];
+        if (prev == null || day.isAfter(prev)) {
+          index[id] = day;
+        }
+      }
+    }
+    _pageAddedAtIndex = index;
   }
 
   /// Remote-Page-/Sticker-IDs beginnen mit `remote_`.
@@ -289,21 +309,10 @@ class RemotePackService extends ChangeNotifier {
 
   /// Datum für Sortierung „neueste zuerst“ (Prefs + Pack `released_at`).
   DateTime? pageAddedAt(String pageId) {
-    final stored = _newSince[pageId];
-    if (stored != null) return stored;
-    DateTime? best;
-    for (final pack in _packs) {
-      final released = pack.releasedAt;
-      if (released == null) continue;
-      for (final relative in pack.files) {
-        if (!_isTrackedRemoteFile(relative)) continue;
-        if (!_matchesRemotePageId(pack.id, relative, pageId)) continue;
-        if (best == null || released.isAfter(best)) {
-          best = DateTime(released.year, released.month, released.day);
-        }
-      }
+    if (_pageAddedAtIndex.isEmpty && (_newSince.isNotEmpty || _packs.isNotEmpty)) {
+      _rebuildPageAddedAtIndex();
     }
-    return best;
+    return _pageAddedAtIndex[pageId] ?? _newSince[pageId];
   }
 
   /// CDN-URL mit korrektem Path-Encoding (Kommas, Spaces, Unicode).
@@ -574,6 +583,7 @@ class RemotePackService extends ChangeNotifier {
         }),
       );
     }
+    _rebuildPageAddedAtIndex();
     _indexLoaded = true;
   }
 

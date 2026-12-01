@@ -52,8 +52,10 @@ android {
 
     buildTypes {
         release {
-            // Minify/R8 absichtlich aus — vor Upload kein Extra-Risiko.
-            // Keep-Rules liegen in proguard-rules.pro für später.
+            // Flutter setzt Minify standardmäßig an (Property `shrink`).
+            // Wir erzwingen aus — siehe android/gradle.properties: shrink=false.
+            isMinifyEnabled = false
+            isShrinkResources = false
             signingConfig = if (hasReleaseKeystore) {
                 signingConfigs.getByName("release")
             } else {
@@ -72,6 +74,14 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// Flutter-Plugin kann Minify per Default setzen — nachträglich wieder aus.
+afterEvaluate {
+    android.buildTypes.getByName("release").apply {
+        isMinifyEnabled = false
+        isShrinkResources = false
+    }
 }
 
 dependencies {

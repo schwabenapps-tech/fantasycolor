@@ -138,6 +138,10 @@ ORDER = [
     # Winter Extra 26. Nov. — fee_clean_88…89
     "Merry Christmas Fee und Junge mit Geschenk.png",
     "Chibi im Kuschelwinter mit Erkaeltung.png",
+    # Winter Extra 30. Nov. — fee_clean_90…92
+    "Fee mit Sternenhaarband im Winterzauber.png",
+    "Feenmädchen mit Schmetterlingen und Flügeln.png",
+    "43E63435-5A09-4AF8-A1FB-80C28276D46D.png",
 
 ]
 
