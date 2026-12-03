@@ -8,8 +8,9 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../l10n/app_strings.dart';
 import 'advent_service.dart';
+import 'push_messaging_service.dart';
 
-/// Sanfte Local Notifications (täglicher Sticker-Hinweis).
+/// Sanfte Local Notifications (täglicher Sticker-Hinweis) + FCM-Registrierung.
 ///
 /// Ohne `flutter_timezone` (JVM-Konflikt mit AGP 9) — Zeitzone wird über
 /// Offset-Matching aus der `timezone`-DB gesetzt.
@@ -116,28 +117,32 @@ class NotificationService {
 
   Future<bool> requestPermissionIfNeeded() async {
     if (!_ready) await initialize();
+    var ok = false;
     try {
       if (Platform.isIOS) {
         final ios = _plugin.resolvePlatformSpecificImplementation<
             IOSFlutterLocalNotificationsPlugin>();
-        final ok = await ios?.requestPermissions(
+        ok = await ios?.requestPermissions(
               alert: true,
               badge: false,
               sound: true,
             ) ??
             false;
-        return ok;
-      }
-      if (Platform.isAndroid) {
+      } else if (Platform.isAndroid) {
         final android = _plugin.resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin>();
-        final ok = await android?.requestNotificationsPermission() ?? true;
-        return ok;
+        ok = await android?.requestNotificationsPermission() ?? true;
       }
     } catch (e, st) {
       debugPrint('NotificationService.permission failed: $e\n$st');
     }
-    return false;
+    // FCM-Permission + Topic `all` — Fehler hier dürfen Local Reminders nicht blocken.
+    try {
+      await PushMessagingService.instance.registerForBroadcasts();
+    } catch (e, st) {
+      debugPrint('NotificationService FCM register failed: $e\n$st');
+    }
+    return ok;
   }
 
   /// Plant eine ruhige tägliche Erinnerung (~16:30 Ortszeit).

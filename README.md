@@ -44,6 +44,19 @@ Setup (already configured if the rule exists):
 
 Source + re-upload: [legal/README.md](legal/README.md).
 
+## Push (Firebase Cloud Messaging)
+
+Die App abonniert das Topic `all`. Massen-Push in der Firebase Console:
+
+1. **Engage → Messaging → Create campaign → Firebase Notification messages**
+2. Title/Body setzen (Notification-Payload, nicht nur Data)
+3. Target: **Topic** → `all`
+4. Senden
+
+**iOS einmalig:** Apple Developer → Keys → APNs Key (.p8) in Firebase → Project settings → Cloud Messaging hochladen. In Xcode Target Runner → Signing & Capabilities → **Push Notifications** aktivieren (Entitlements liegen schon unter `ios/Runner/`).
+
+Erst Nutzer mit dem **neuen App-Build** (Permission + Topic-Subscribe) empfangen die Pushes.
+
 ## Getting Started
 
 ```bash

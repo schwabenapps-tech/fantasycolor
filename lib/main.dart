@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -33,6 +34,7 @@ import 'services/daily_quest_service.dart';
 import 'services/deep_link_service.dart';
 import 'services/device_id_service.dart';
 import 'services/notification_service.dart';
+import 'services/push_messaging_service.dart';
 import 'services/remote_pack_service.dart';
 import 'services/streak_service.dart';
 import 'utils/app_orientations.dart';
@@ -51,6 +53,8 @@ Future<void> main() async {
   // Anonyme Geräte-ID lokal erzeugen/laden; bei Deinstallation weg.
   await DeviceIdService.instance.ensureInitialized(bindFirebase: firebaseReady);
   if (firebaseReady) {
+    // FCM Background-Handler so früh wie möglich (vor runApp).
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
     FlutterError.onError = (details) {
       // Fehlende Pack-/Progress-Bilder: UI fängt das ab — nicht als fatal melden.
       if (isBenignImageLoadError(details.exception)) {
@@ -66,6 +70,7 @@ Future<void> main() async {
     };
     unawaited(AnalyticsService.instance.initialize());
     unawaited(_logAppOpenBestEffort());
+    unawaited(PushMessagingService.instance.initialize());
   }
 
   // Start erlaubt Hochkant + Quer — Splash hat beide Motive.
@@ -88,7 +93,12 @@ Future<void> main() async {
     unawaited(AdsService.initialize());
     unawaited(AudioService.instance.initialize());
     unawaited(StreakService.instance.load());
-    unawaited(NotificationService.instance.initialize());
+    unawaited(() async {
+      await NotificationService.instance.initialize();
+      if (firebaseReady) {
+        await PushMessagingService.instance.initialize();
+      }
+    }());
     unawaited(favorites.load());
     final progressLoad = progress.load();
     unawaited(progressLoad);

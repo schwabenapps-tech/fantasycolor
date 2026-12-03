@@ -59,6 +59,10 @@ The app may download additional image packs from our content delivery network (f
 
 If you contact us by email or send feedback through your mail app, we receive the content you send (and your email address if you include one) so we can respond. We use this only for support.
 
+### 3.6 Push notifications (Firebase Cloud Messaging)
+
+With your permission, the app may receive push notifications about updates and events via Google Firebase Cloud Messaging. This uses a device push token managed by Google/Apple. We do not use push tokens to build personal profiles of children. You can disable notifications in the device settings.
+
 ---
 
 ## 4. What we do not do
@@ -81,7 +85,7 @@ Parents and guardians are responsible for supervising device use and reviewing p
 
 We use service providers that process technical data on our behalf, including:
 
-- **Google Firebase** (Analytics, Crashlytics)
+- **Google Firebase** (Analytics, Crashlytics, Cloud Messaging)
 - **Google AdMob** (ads)
 - **Cloudflare** (hosting / delivery of image packs; email routing for support)
 

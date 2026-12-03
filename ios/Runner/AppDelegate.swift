@@ -10,6 +10,8 @@ import UserNotifications
   ) -> Bool {
     // Benötigt von flutter_local_notifications für Foreground-/Schedule-Handling.
     UNUserNotificationCenter.current().delegate = self
+    // FCM: APNs-Registrierung (Token kommt über FlutterFire Method Swizzling).
+    application.registerForRemoteNotifications()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 

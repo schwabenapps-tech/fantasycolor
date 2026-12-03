@@ -59,6 +59,10 @@ Die App kann zusätzliche Bildpakete über unser Content-Delivery-Netzwerk laden
 
 Wenn Sie uns per E-Mail kontaktieren oder Feedback über Ihre Mail-App senden, erhalten wir den von Ihnen gesendeten Inhalt (sowie Ihre E-Mail-Adresse, falls enthalten), um zu antworten. Wir nutzen dies nur für den Support.
 
+### 3.6 Push-Benachrichtigungen (Firebase Cloud Messaging)
+
+Mit Ihrer Erlaubnis kann die App Push-Benachrichtigungen zu Updates und Events über Google Firebase Cloud Messaging empfangen. Dabei wird ein Geräte-Push-Token von Google/Apple verwaltet. Wir nutzen Push-Token nicht, um persönliche Profile von Kindern zu erstellen. Benachrichtigungen können in den Geräteeinstellungen deaktiviert werden.
+
 ---
 
 ## 4. Was wir nicht tun
@@ -81,7 +85,7 @@ Eltern und Erziehungsberechtigte sind für die Aufsicht über die Gerätenutzung
 
 Wir setzen Dienstleister ein, die technische Daten in unserem Auftrag verarbeiten, darunter:
 
-- **Google Firebase** (Analytics, Crashlytics)
+- **Google Firebase** (Analytics, Crashlytics, Cloud Messaging)
 - **Google AdMob** (Werbung)
 - **Cloudflare** (Bereitstellung von Bildpaketen; E-Mail-Weiterleitung für Support)
 

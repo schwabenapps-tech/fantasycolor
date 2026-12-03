@@ -98,6 +98,12 @@
 			</array>
 		</dict>
 	</array>
+	<!-- FCM / Remote Notifications -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<string>remote-notification</string>
+	</array>
 	<!-- AdMob App-ID (Fairy Fantasy Color iOS). -->
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-5511264969083689~7192521859</string>
