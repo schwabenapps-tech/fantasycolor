@@ -36,6 +36,9 @@ migrate_working_dir/
 # Cloudflare Wrangler local cache
 .wrangler/
 
+# Offline-core migration staging (large binary copies)
+remote_packs/_staging/
+
 # Symbolication related
 app.*.symbols
 

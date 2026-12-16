@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/services.dart';
@@ -43,14 +42,13 @@ Future<List<ColoringPage>> loadColoringPages({
     ..sort();
 
   final bundlePages = paths.map(dimensions.pageFromPath).toList();
-  // Bundle-Dateinamen + Source-Map-Werte — Remote-Packs mit gleichem Stem überspringen.
-  final sourceKeys = await _coloringSourceKeys(
-    bundleFileNames: [
-      for (final path in paths) path.split('/').last,
-    ],
-  );
+  // Nur echte Bundle-Dateien deduplizieren — sonst bleiben ausgelagerte Motive
+  // (die noch in coloring_source_map stehen) unsichtbar.
+  final bundleKeys = {
+    for (final path in paths) normalizeImageKey(path.split('/').last),
+  };
   final remotePages = await RemotePackService.instance.coloringPages(
-    bundleSourceKeys: sourceKeys,
+    bundleSourceKeys: bundleKeys,
   );
 
   final byId = <String, ColoringPage>{
@@ -68,21 +66,3 @@ Future<List<ColoringPage>> loadColoringPages({
   );
 }
 
-Future<Set<String>> _coloringSourceKeys({
-  List<String> bundleFileNames = const [],
-}) async {
-  final keys = <String>{
-    for (final name in bundleFileNames) normalizeImageKey(name),
-  };
-  try {
-    final raw = await rootBundle.loadString('assets/coloring_source_map.json');
-    final json = jsonDecode(raw) as Map<String, dynamic>;
-    for (final value in json.values) {
-      keys.add(normalizeImageKey(value.toString()));
-    }
-    for (final key in json.keys) {
-      keys.add(normalizeImageKey(key.toString()));
-    }
-  } catch (_) {}
-  return keys;
-}

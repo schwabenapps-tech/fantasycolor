@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 
 import '../models/coloring_page.dart';
+import '../services/remote_pack_service.dart';
 import 'asset_dimensions.dart';
 import 'event_catalog.dart';
 import 'event_tags.dart';
@@ -21,8 +22,7 @@ String printTemplateIdFromSourceName(String sourceFileName) {
   return stem.replaceAll(RegExp(r'^_|_$'), '');
 }
 
-/// Lädt die Druckvorlagen aus `assets/print_templates/`
-/// (vereinfachte Ausmalbilder inkl. Halloween).
+/// Lädt Druckvorlagen aus Bundle (falls noch vorhanden) + Remote-Packs.
 Future<List<ColoringPage>> loadPrintTemplates({
   bool shuffle = false,
   Random? random,
@@ -39,25 +39,56 @@ Future<List<ColoringPage>> loadPrintTemplates({
       .toList()
     ..sort();
 
+  final bundleKeys = {
+    for (final path in paths) normalizeImageKey(path.split('/').last),
+  };
+  final remotePages = await RemotePackService.instance.printPages(
+    bundleSourceKeys: bundleKeys,
+  );
+
   // Nutzerfreundliche Titel — keine Roh-Dateinamen (z. B. chatgpt_…).
-  final pages = <ColoringPage>[];
-  for (var i = 0; i < paths.length; i++) {
-    final base = dimensions.pageFromPath(paths[i]);
-    pages.add(
-      ColoringPage(
-        id: base.id,
-        title: 'Fairy Fantasy Color ${i + 1}',
-        assetPath: base.assetPath,
-        width: base.width,
-        height: base.height,
+  final byId = <String, ColoringPage>{};
+  for (final path in paths) {
+    final base = dimensions.pageFromPath(path);
+    byId[base.id] = ColoringPage(
+      id: base.id,
+      title: 'Fairy Fantasy Color ${byId.length + 1}',
+      assetPath: base.assetPath,
+      width: base.width,
+      height: base.height,
+    );
+  }
+  for (final remote in remotePages) {
+    byId.putIfAbsent(
+      remote.id,
+      () => ColoringPage(
+        id: remote.id,
+        title: 'Fairy Fantasy Color ${byId.length + 1}',
+        assetPath: remote.assetPath,
+        width: remote.width,
+        height: remote.height,
       ),
     );
   }
 
+  final pages = byId.values.toList();
+  pages.sort((a, b) => a.id.compareTo(b.id));
+  // Titel nach stabiler Sortierung neu nummerieren.
+  final numbered = <ColoringPage>[
+    for (var i = 0; i < pages.length; i++)
+      ColoringPage(
+        id: pages[i].id,
+        title: 'Fairy Fantasy Color ${i + 1}',
+        assetPath: pages[i].assetPath,
+        width: pages[i].width,
+        height: pages[i].height,
+      ),
+  ];
+
   if (shuffle) {
-    pages.shuffle(random ?? Random());
+    numbered.shuffle(random ?? Random());
   }
-  return List<ColoringPage>.unmodifiable(pages);
+  return List<ColoringPage>.unmodifiable(numbered);
 }
 
 /// Event-Hub (Halloween) vorne, Standard-Druckvorlagen getrennt dahinter.

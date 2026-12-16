@@ -11,6 +11,7 @@ Expected source layout:
   my-pack/
     coloring/   # optional PNGs
     puzzle/     # optional PNGs
+    print/      # optional PNGs (Druckvorlagen)
     stickers/   # optional PNGs (+ optional catalog.json)
 
 Or flat sticker folder with --as-stickers:
@@ -213,14 +214,17 @@ def resolve_sections(
     source: Path,
     as_coloring: bool,
     as_stickers: bool,
+    as_print: bool = False,
 ) -> dict[str, list[Path]]:
     sections: dict[str, list[Path]] = {
         "coloring": [],
         "puzzle": [],
+        "print": [],
         "stickers": [],
     }
     coloring_dir = source / "coloring"
     puzzle_dir = source / "puzzle"
+    print_dir = source / "print"
     stickers_dir = source / "stickers"
 
     if as_stickers:
@@ -229,9 +233,21 @@ def resolve_sections(
             sections["stickers"] = collect_images(stickers_dir)
         return sections
 
-    if coloring_dir.is_dir() or puzzle_dir.is_dir() or stickers_dir.is_dir():
+    if as_print:
+        sections["print"] = collect_images(source)
+        if not sections["print"] and print_dir.is_dir():
+            sections["print"] = collect_images(print_dir)
+        return sections
+
+    if (
+        coloring_dir.is_dir()
+        or puzzle_dir.is_dir()
+        or print_dir.is_dir()
+        or stickers_dir.is_dir()
+    ):
         sections["coloring"] = collect_images(coloring_dir)
         sections["puzzle"] = collect_images(puzzle_dir)
+        sections["print"] = collect_images(print_dir)
         sections["stickers"] = collect_images(stickers_dir)
         return sections
 
@@ -240,8 +256,8 @@ def resolve_sections(
         return sections
 
     raise SystemExit(
-        f"Expected {source}/coloring, puzzle/, and/or stickers/, "
-        "or pass --as-coloring / --as-stickers for a flat folder."
+        f"Expected {source}/coloring, puzzle/, print/, and/or stickers/, "
+        "or pass --as-coloring / --as-stickers / --as-print for a flat folder."
     )
 
 
@@ -266,31 +282,64 @@ def load_bundle_sticker_names() -> set[str]:
     return names
 
 
+def load_bundle_print_names() -> set[str]:
+    names: set[str] = set()
+    print_dir = ROOT / "assets/print_templates"
+    if print_dir.is_dir():
+        for path in print_dir.iterdir():
+            if path.is_file() and path.suffix.lower() in IMAGE_EXTS:
+                names.add(normalize_name(path.name))
+    return names
+
+
+def load_bundle_print_hashes() -> set[str]:
+    hashes: set[str] = set()
+    print_dir = ROOT / "assets/print_templates"
+    if print_dir.is_dir():
+        for path in print_dir.iterdir():
+            if path.is_file() and path.suffix.lower() in IMAGE_EXTS:
+                hashes.add(file_md5(path))
+    return hashes
+
+
 def filter_duplicates(
     sections: dict[str, list[Path]],
+    *,
+    allow_bundle_overlap: bool = False,
 ) -> tuple[dict[str, list[Path]], list[str]]:
+    """Wenn [allow_bundle_overlap], Dateien trotz Bundle-Duplikat hochladen
+    (Offline-Core-Migration: Bundle wird danach getrimmt)."""
     coloring_bundle, puzzle_bundle = load_bundle_names()
     sticker_bundle = load_bundle_sticker_names()
+    print_bundle = load_bundle_print_names()
     coloring_hash, puzzle_hash, sticker_hash = load_bundle_content_hashes()
-    kept: dict[str, list[Path]] = {"coloring": [], "puzzle": [], "stickers": []}
+    print_hash = load_bundle_print_hashes()
+    kept: dict[str, list[Path]] = {
+        "coloring": [],
+        "puzzle": [],
+        "print": [],
+        "stickers": [],
+    }
     skipped: list[str] = []
     for section, files in sections.items():
         if section == "coloring":
             bundle, hashes = coloring_bundle, coloring_hash
         elif section == "puzzle":
             bundle, hashes = puzzle_bundle, puzzle_hash
+        elif section == "print":
+            bundle, hashes = print_bundle, print_hash
         elif section == "stickers":
             bundle, hashes = sticker_bundle, sticker_hash
         else:
             bundle, hashes = set(), set()
         for path in files:
             key = normalize_name(path.name)
-            if key in bundle:
+            if not allow_bundle_overlap and key in bundle:
                 skipped.append(f"{section}/{path.name}")
                 print(f"  skipped duplicate: {section}/{path.name}")
                 continue
             digest = file_md5(path)
-            if digest in hashes:
+            if not allow_bundle_overlap and digest in hashes:
                 skipped.append(f"{section}/{path.name}")
                 print(f"  skipped duplicate (same pixels): {section}/{path.name}")
                 continue
@@ -612,6 +661,17 @@ def main() -> int:
         action="store_true",
         help="Treat --source as a flat folder of sticker images (+ optional catalog.json)",
     )
+    parser.add_argument(
+        "--as-print",
+        action="store_true",
+        help="Treat --source as a flat folder of print-template images",
+    )
+    parser.add_argument(
+        "--allow-bundle-overlap",
+        action="store_true",
+        help="Upload even if the same image is still in the app bundle "
+        "(use during offline-core migration before trimming assets)",
+    )
     parser.add_argument("--starts-at", default=None, help="Event start YYYY-MM-DD")
     parser.add_argument("--ends-at", default=None, help="Event end YYYY-MM-DD")
     parser.add_argument(
@@ -668,15 +728,26 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    if args.as_coloring and args.as_stickers:
-        raise SystemExit("Use only one of --as-coloring or --as-stickers")
+    mode_flags = sum(
+        1 for f in (args.as_coloring, args.as_stickers, args.as_print) if f
+    )
+    if mode_flags > 1:
+        raise SystemExit("Use only one of --as-coloring / --as-stickers / --as-print")
 
     source = args.source.expanduser().resolve()
     if not source.is_dir():
         raise SystemExit(f"Source folder not found: {source}")
 
-    raw_sections = resolve_sections(source, args.as_coloring, args.as_stickers)
-    sections, skipped = filter_duplicates(raw_sections)
+    raw_sections = resolve_sections(
+        source,
+        args.as_coloring,
+        args.as_stickers,
+        as_print=args.as_print,
+    )
+    sections, skipped = filter_duplicates(
+        raw_sections,
+        allow_bundle_overlap=args.allow_bundle_overlap,
+    )
     planned: list[str] = []
     for section, files in sections.items():
         for path in files:

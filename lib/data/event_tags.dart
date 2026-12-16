@@ -200,14 +200,18 @@ class EventTags {
   }
 
   static const winterEventId = 'winter-2026';
+  static const halloweenEventId = 'halloween-2026';
 
-  /// Winter-/Weihnachts-/Silvester-Remote-Packs → immer ins Merry-Christmas-Event.
+  /// Saison-Remote-Packs → in das passende Bundle-Event mergen.
   static String _eventMergeId(String packId) {
     final lower = packId.toLowerCase();
     if (lower.contains('winter') ||
         lower.contains('christmas') ||
         lower.contains('silvester')) {
       return winterEventId;
+    }
+    if (lower.contains('halloween')) {
+      return halloweenEventId;
     }
     return packId;
   }

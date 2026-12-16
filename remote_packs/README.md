@@ -4,6 +4,19 @@ Uploads go to bucket `fantasy-color-packs` and are public at:
 
 `https://cdn.schwabenapps.com`
 
+## Offline-Core Migration
+
+Bundle hält nur den Offline-Kern (siehe `local_offline_manifest.json`).
+Rest + Druckvorlagen liegen als Remote-Packs:
+
+```bash
+python3 scripts/migrate_offline_core.py stage
+python3 scripts/migrate_offline_core.py upload          # R2
+python3 scripts/migrate_offline_core.py trim            # Bundle schrumpfen
+```
+
+Packs: `classics-extra`, `winter-2026-extra`, `halloween-2026-extra`, `print-templates`.
+
 ## Folder layout (local, before upload)
 
 ```

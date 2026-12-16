@@ -291,13 +291,14 @@ class RemotePackService extends ChangeNotifier {
     );
   }
 
-  /// Coloring/Puzzle/Stickers (ohne catalog.json).
+  /// Coloring/Puzzle/Print/Stickers (ohne catalog.json).
   static bool _isTrackedRemoteFile(String relative) {
     if (relative.endsWith('/catalog.json') || relative.endsWith('catalog.json')) {
       return false;
     }
     return relative.contains('/coloring/') ||
         relative.contains('/puzzle/') ||
+        relative.contains('/print/') ||
         relative.contains('/stickers/');
   }
 
@@ -354,6 +355,18 @@ class RemotePackService extends ChangeNotifier {
     return _pagesForSection(
       section: 'puzzle',
       bundleSourceKeys: bundleSourceKeys,
+    );
+  }
+
+  /// Druckvorlagen aus gecachten Packs (`packs/{id}/print/`).
+  /// IDs = Datei-Stem (wie Bundle), damit Halloween-Source-Map weiter greift.
+  Future<List<ColoringPage>> printPages({
+    required Set<String> bundleSourceKeys,
+  }) {
+    return _pagesForSection(
+      section: 'print',
+      bundleSourceKeys: bundleSourceKeys,
+      idMode: _RemotePageIdMode.stem,
     );
   }
 
@@ -531,6 +544,7 @@ class RemotePackService extends ChangeNotifier {
   Future<List<ColoringPage>> _pagesForSection({
     required String section,
     required Set<String> bundleSourceKeys,
+    _RemotePageIdMode idMode = _RemotePageIdMode.remotePrefixed,
   }) async {
     await _ensureIndexLoaded();
     final root = await _packsRoot();
@@ -549,9 +563,13 @@ class RemotePackService extends ChangeNotifier {
         final file = File('${root.path}/${pack.id}/$section/$fileName');
         if (!await file.exists()) continue;
         final size = await _pngSize(file);
+        final id = switch (idMode) {
+          _RemotePageIdMode.stem => key,
+          _RemotePageIdMode.remotePrefixed => remotePageId(pack.id, relative),
+        };
         out.add(
           ColoringPage(
-            id: remotePageId(pack.id, relative),
+            id: id,
             title: ColoringPage.titleFromPath(file.path),
             assetPath: file.path,
             width: size.$1,
@@ -857,6 +875,14 @@ class RemotePack {
       locks: locks,
     );
   }
+}
+
+enum _RemotePageIdMode {
+  /// `remote_{packId}_{stem}` — Coloring/Puzzle.
+  remotePrefixed,
+
+  /// Nur Stem — Druckvorlagen (kompatibel zu Bundle-IDs / Source-Map).
+  stem,
 }
 
 class _RemoteManifest {
