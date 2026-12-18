@@ -131,6 +131,7 @@ def _upload(
     source: Path,
     *,
     dry_run: bool,
+    jobs: int,
     starts_at: str | None = None,
     ends_at: str | None = None,
 ) -> None:
@@ -146,6 +147,8 @@ def _upload(
         str(source),
         "--allow-bundle-overlap",
         "--cleanup-stale",
+        "--jobs",
+        str(jobs),
     ]
     if starts_at:
         cmd.extend(["--starts-at", starts_at])
@@ -161,30 +164,42 @@ def cmd_upload(args: argparse.Namespace) -> int:
     if not STAGING.is_dir():
         raise SystemExit("No staging — run: python3 scripts/migrate_offline_core.py stage")
     m = load_manifest()
+    only = set(args.only or [])
 
-    _upload(
-        "classics-extra",
-        "Classics Extra",
-        STAGING / "classics-extra",
-        dry_run=args.dry_run,
-    )
+    def want(pack_id: str) -> bool:
+        return not only or pack_id in only
+
+    if want("classics-extra"):
+        _upload(
+            "classics-extra",
+            "Classics Extra",
+            STAGING / "classics-extra",
+            dry_run=args.dry_run,
+            jobs=args.jobs,
+        )
 
     for eid, remote in m["remote"]["events"].items():
+        pack_id = f"{eid}-extra"
+        if not want(pack_id):
+            continue
         _upload(
-            f"{eid}-extra",
+            pack_id,
             f"{eid} Extra",
-            STAGING / f"{eid}-extra",
+            STAGING / pack_id,
             dry_run=args.dry_run,
+            jobs=args.jobs,
             starts_at=remote.get("starts_at"),
             ends_at=remote.get("ends_at"),
         )
 
-    _upload(
-        "print-templates",
-        "Print Templates",
-        STAGING / "print-templates",
-        dry_run=args.dry_run,
-    )
+    if want("print-templates"):
+        _upload(
+            "print-templates",
+            "Print Templates",
+            STAGING / "print-templates",
+            dry_run=args.dry_run,
+            jobs=args.jobs,
+        )
     return 0
 
 
@@ -287,6 +302,18 @@ def main() -> int:
 
     p_upload = sub.add_parser("upload", help="Upload staged packs to R2")
     p_upload.add_argument("--dry-run", action="store_true")
+    p_upload.add_argument(
+        "--only",
+        action="append",
+        default=[],
+        help="Nur dieses Pack hochladen (mehrfach nutzbar), z.B. --only print-templates",
+    )
+    p_upload.add_argument(
+        "--jobs",
+        type=int,
+        default=6,
+        help="Parallele Wrangler-Uploads (default 6)",
+    )
     p_upload.set_defaults(func=cmd_upload)
 
     p_trim = sub.add_parser("trim", help="Remove remote-bound assets from bundle")

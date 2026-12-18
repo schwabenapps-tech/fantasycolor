@@ -48,7 +48,9 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,6 +60,8 @@ IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 SOURCE_MAP = ROOT / "assets/coloring_source_map.json"
 PUZZLE_DIR = ROOT / "assets/puzzle_images"
 STICKER_DIR = ROOT / "assets/stickers"
+_LOCAL_WRANGLER = ROOT / "node_modules" / ".bin" / "wrangler"
+_print_lock = threading.Lock()
 
 
 def normalize_name(name: str) -> str:
@@ -105,10 +109,19 @@ def load_bundle_content_hashes() -> tuple[set[str], set[str], set[str]]:
     return coloring, puzzle, stickers
 
 
-def run_wrangler(args: list[str]) -> None:
-    cmd = ["npx", "--yes", "wrangler", *args]
-    print("+", " ".join(cmd))
-    subprocess.run(cmd, check=True)
+def wrangler_cmd() -> list[str]:
+    """Lokales node_modules/wrangler bevorzugen — spart npx-Start pro Datei."""
+    if _LOCAL_WRANGLER.is_file():
+        return [str(_LOCAL_WRANGLER)]
+    return ["npx", "--yes", "wrangler"]
+
+
+def run_wrangler(args: list[str], *, quiet: bool = False) -> None:
+    cmd = [*wrangler_cmd(), *args]
+    if not quiet:
+        with _print_lock:
+            print("+", " ".join(cmd), flush=True)
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL if quiet else None)
 
 
 def content_type_for(path: Path) -> str:
@@ -120,7 +133,7 @@ def content_type_for(path: Path) -> str:
     return "application/octet-stream"
 
 
-def put_object(key: str, local: Path) -> None:
+def put_object(key: str, local: Path, *, quiet: bool = False) -> None:
     run_wrangler(
         [
             "r2",
@@ -130,7 +143,8 @@ def put_object(key: str, local: Path) -> None:
             f"--file={local}",
             f"--content-type={content_type_for(local)}",
             "--remote",
-        ]
+        ],
+        quiet=quiet,
     )
 
 
@@ -479,18 +493,47 @@ def upload_pack(
     pack_id: str,
     sections: dict[str, list[Path]],
     extra_files: list[tuple[str, Path]] | None = None,
+    *,
+    jobs: int = 1,
 ) -> list[str]:
-    uploaded: list[str] = []
+    tasks: list[tuple[str, Path]] = []
     for section, files in sections.items():
         for path in files:
             key = f"packs/{pack_id}/{section}/{sanitize_name(path.name)}"
-            put_object(key, path)
-            uploaded.append(key)
-            print(f"  OK  {CDN_BASE}/{key}")
+            tasks.append((key, path))
     for key, local in extra_files or []:
-        put_object(key, local)
-        uploaded.append(key)
-        print(f"  OK  {CDN_BASE}/{key}")
+        tasks.append((key, local))
+
+    uploaded: list[str] = []
+    total = len(tasks)
+    done = 0
+    jobs = max(1, int(jobs))
+
+    def _one(item: tuple[str, Path]) -> str:
+        key, path = item
+        put_object(key, path, quiet=jobs > 1)
+        return key
+
+    if jobs == 1:
+        for item in tasks:
+            key = _one(item)
+            uploaded.append(key)
+            done += 1
+            print(f"  OK [{done}/{total}] {CDN_BASE}/{key}", flush=True)
+        return uploaded
+
+    print(f"Uploading {total} objects with {jobs} parallel wrangler jobs…", flush=True)
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        futures = {pool.submit(_one, t): t[0] for t in tasks}
+        for fut in as_completed(futures):
+            key = fut.result()
+            uploaded.append(key)
+            done += 1
+            with _print_lock:
+                print(f"  OK [{done}/{total}] {key}", flush=True)
+    # Stable order for manifest
+    order = {k: i for i, (k, _) in enumerate(tasks)}
+    uploaded.sort(key=lambda k: order.get(k, 10_000))
     return uploaded
 
 
@@ -726,6 +769,12 @@ def main() -> int:
         action="store_true",
         help="Delete previous remote files for this pack that are no longer uploaded",
     )
+    parser.add_argument(
+        "--jobs",
+        type=int,
+        default=6,
+        help="Parallel wrangler uploads (default 6). Use 1 for sequential.",
+    )
     args = parser.parse_args()
 
     mode_flags = sum(
@@ -805,7 +854,12 @@ def main() -> int:
             extra.append((sticker_catalog_key, catalog_path))
 
         if planned:
-            files = upload_pack(args.pack_id, sections, extra_files=extra)
+            files = upload_pack(
+                args.pack_id,
+                sections,
+                extra_files=extra,
+                jobs=args.jobs,
+            )
 
         # Ohne --cleanup-stale: bestehende Pack-Dateien behalten + neue dazu.
         if not args.cleanup_stale and existing_files:

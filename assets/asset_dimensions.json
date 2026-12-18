@@ -1,34 +1,14 @@
 {
   "coloring_pages": [
     {
-      "path": "assets/coloring_pages/fee_clean_01.png",
-      "width": 1121,
-      "height": 1403
-    },
-    {
       "path": "assets/coloring_pages/fee_clean_02.png",
       "width": 1448,
       "height": 1086
     },
     {
-      "path": "assets/coloring_pages/fee_clean_03.png",
-      "width": 1132,
-      "height": 1390
-    },
-    {
       "path": "assets/coloring_pages/fee_clean_04.png",
       "width": 1122,
       "height": 1402
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_05.png",
-      "width": 1536,
-      "height": 1024
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_06.png",
-      "width": 1503,
-      "height": 1046
     },
     {
       "path": "assets/coloring_pages/fee_clean_07.png",
@@ -51,11 +31,6 @@
       "height": 1254
     },
     {
-      "path": "assets/coloring_pages/fee_clean_11.png",
-      "width": 1122,
-      "height": 1402
-    },
-    {
       "path": "assets/coloring_pages/fee_clean_12.png",
       "width": 1122,
       "height": 1402
@@ -66,29 +41,14 @@
       "height": 1323
     },
     {
-      "path": "assets/coloring_pages/fee_clean_14.png",
-      "width": 1691,
-      "height": 930
-    },
-    {
       "path": "assets/coloring_pages/fee_clean_15.png",
       "width": 1200,
       "height": 1310
     },
     {
-      "path": "assets/coloring_pages/fee_clean_16.png",
-      "width": 1604,
-      "height": 981
-    },
-    {
       "path": "assets/coloring_pages/fee_clean_17.png",
       "width": 1254,
       "height": 1254
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_18.png",
-      "width": 1122,
-      "height": 1402
     },
     {
       "path": "assets/coloring_pages/fee_clean_19.png",
@@ -106,11 +66,6 @@
       "height": 1254
     },
     {
-      "path": "assets/coloring_pages/fee_clean_22.png",
-      "width": 1254,
-      "height": 1254
-    },
-    {
       "path": "assets/coloring_pages/fee_clean_23.png",
       "width": 1086,
       "height": 1448
@@ -119,16 +74,6 @@
       "path": "assets/coloring_pages/fee_clean_24.png",
       "width": 1163,
       "height": 1353
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_25.png",
-      "width": 1442,
-      "height": 1091
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_26.png",
-      "width": 1024,
-      "height": 1536
     },
     {
       "path": "assets/coloring_pages/fee_clean_27.png",
@@ -144,11 +89,6 @@
       "path": "assets/coloring_pages/fee_clean_29.png",
       "width": 1144,
       "height": 1375
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_30.png",
-      "width": 1024,
-      "height": 1536
     },
     {
       "path": "assets/coloring_pages/fee_clean_31.png",
@@ -191,11 +131,6 @@
       "height": 1254
     },
     {
-      "path": "assets/coloring_pages/fee_clean_39.png",
-      "width": 1371,
-      "height": 1147
-    },
-    {
       "path": "assets/coloring_pages/fee_clean_40.png",
       "width": 1199,
       "height": 1312
@@ -221,11 +156,6 @@
       "height": 1024
     },
     {
-      "path": "assets/coloring_pages/fee_clean_45.png",
-      "width": 1199,
-      "height": 1312
-    },
-    {
       "path": "assets/coloring_pages/fee_clean_46.png",
       "width": 1247,
       "height": 1261
@@ -241,124 +171,9 @@
       "height": 1254
     },
     {
-      "path": "assets/coloring_pages/fee_clean_49.png",
-      "width": 1672,
-      "height": 941
-    },
-    {
       "path": "assets/coloring_pages/fee_clean_50.png",
       "width": 1199,
       "height": 1312
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_51.png",
-      "width": 1199,
-      "height": 1312
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_52.png",
-      "width": 1199,
-      "height": 1312
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_53.png",
-      "width": 1122,
-      "height": 1402
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_54.png",
-      "width": 1199,
-      "height": 1312
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_55.png",
-      "width": 1122,
-      "height": 1402
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_56.png",
-      "width": 1536,
-      "height": 1024
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_57.png",
-      "width": 1210,
-      "height": 1300
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_58.png",
-      "width": 1145,
-      "height": 1374
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_59.png",
-      "width": 1145,
-      "height": 1374
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_60.png",
-      "width": 1226,
-      "height": 1283
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_61.png",
-      "width": 1144,
-      "height": 1375
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_62.png",
-      "width": 1312,
-      "height": 1199
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_63.png",
-      "width": 1536,
-      "height": 1024
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_64.png",
-      "width": 1254,
-      "height": 1254
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_65.png",
-      "width": 1332,
-      "height": 1181
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_66.png",
-      "width": 1122,
-      "height": 1402
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_67.png",
-      "width": 1213,
-      "height": 1296
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_68.png",
-      "width": 1199,
-      "height": 1312
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_69.png",
-      "width": 1182,
-      "height": 1330
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_70.png",
-      "width": 1199,
-      "height": 1312
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_71.png",
-      "width": 1122,
-      "height": 1402
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_72.png",
-      "width": 1254,
-      "height": 1254
     },
     {
       "path": "assets/coloring_pages/fee_clean_73.png",
@@ -444,350 +259,9 @@
       "path": "assets/coloring_pages/fee_clean_89.png",
       "width": 1024,
       "height": 1024
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_90.png",
-      "width": 1199,
-      "height": 1312
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_91.png",
-      "width": 1312,
-      "height": 1199
-    },
-    {
-      "path": "assets/coloring_pages/fee_clean_92.png",
-      "width": 1024,
-      "height": 1536
     }
   ],
-  "print_templates": [
-    {
-      "path": "assets/print_templates/15c770b5-1393-4373-bcfd-2cd428659990.png",
-      "width": 1536,
-      "height": 1024
-    },
-    {
-      "path": "assets/print_templates/227f10e2-c21e-43be-8187-a571e6bf30a4.png",
-      "width": 1254,
-      "height": 1254
-    },
-    {
-      "path": "assets/print_templates/25bd8a64-4448-40e6-82d9-18d27071d584.png",
-      "width": 1210,
-      "height": 1300
-    },
-    {
-      "path": "assets/print_templates/340ff59d-fd60-4e2c-af14-5389d5dbe352.png",
-      "width": 1145,
-      "height": 1374
-    },
-    {
-      "path": "assets/print_templates/43bb333e-d7dc-4083-8d8b-ee34e54a5053.png",
-      "width": 1145,
-      "height": 1374
-    },
-    {
-      "path": "assets/print_templates/52fdd18d-d985-476d-bb7e-e151dee275af.png",
-      "width": 1226,
-      "height": 1283
-    },
-    {
-      "path": "assets/print_templates/5a0fccfc-6855-4275-a719-013ba6e79439.png",
-      "width": 1144,
-      "height": 1375
-    },
-    {
-      "path": "assets/print_templates/65a972a4-befc-4dbb-9211-3cf8da12aace.png",
-      "width": 1312,
-      "height": 1199
-    },
-    {
-      "path": "assets/print_templates/818d04dd-8263-4bd4-a275-78805286ed99.png",
-      "width": 1536,
-      "height": 1024
-    },
-    {
-      "path": "assets/print_templates/chatgpt-bild_11_okt_2026_09_11_35.png",
-      "width": 1280,
-      "height": 960
-    },
-    {
-      "path": "assets/print_templates/chatgpt-bild_11_okt_2026_09_14_58.png",
-      "width": 1280,
-      "height": 963
-    },
-    {
-      "path": "assets/print_templates/chatgpt-bild_11_okt_2026_09_24_16.png",
-      "width": 1042,
-      "height": 1280
-    },
-    {
-      "path": "assets/print_templates/chatgpt-bild_11_okt_2026_09_37_48.png",
-      "width": 1280,
-      "height": 853
-    },
-    {
-      "path": "assets/print_templates/chatgpt-bild_11_okt_2026_09_49_36.png",
-      "width": 1254,
-      "height": 1254
-    },
-    {
-      "path": "assets/print_templates/chatgpt-bild_11_okt_2026_10_05_46.png",
-      "width": 1024,
-      "height": 1280
-    },
-    {
-      "path": "assets/print_templates/chatgpt-bild_11_okt_2026_10_12_49.png",
-      "width": 1254,
-      "height": 1254
-    },
-    {
-      "path": "assets/print_templates/chatgpt-bild_11_okt_2026_12_33_26.png",
-      "width": 1254,
-      "height": 1254
-    },
-    {
-      "path": "assets/print_templates/chatgpt-bild_27_sept_2026_00_06_29.png",
-      "width": 1280,
-      "height": 1071
-    },
-    {
-      "path": "assets/print_templates/chatgpt-bild_27_sept_2026_00_51_02.png",
-      "width": 1280,
-      "height": 1074
-    },
-    {
-      "path": "assets/print_templates/chatgpt-bild_28_sept_2026_11_35_41.png",
-      "width": 1254,
-      "height": 1254
-    },
-    {
-      "path": "assets/print_templates/chatgpt-bild_28_sept_2026_22_16_32.png",
-      "width": 1280,
-      "height": 1169
-    },
-    {
-      "path": "assets/print_templates/chatgpt-bild_30_sept_2026_22_20_30.png",
-      "width": 1280,
-      "height": 1070
-    },
-    {
-      "path": "assets/print_templates/chatgpt-bild_30_sept_2026_22_41_59.png",
-      "width": 1169,
-      "height": 1280
-    },
-    {
-      "path": "assets/print_templates/chatgpt-bild_30_sept_2026_23_00_17.png",
-      "width": 1280,
-      "height": 1169
-    },
-    {
-      "path": "assets/print_templates/chatgpt-bild_30_sept_2026_23_48_21.png",
-      "width": 1280,
-      "height": 1169
-    },
-    {
-      "path": "assets/print_templates/chatgpt-bild_4_nov_2026_12_10_57.png",
-      "width": 1536,
-      "height": 1024
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_10_sept_2026_21_49_51.png",
-      "width": 1024,
-      "height": 1280
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_10_sept_2026_22_00_55.png",
-      "width": 1280,
-      "height": 703
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_10_sept_2026_22_07_36.png",
-      "width": 1172,
-      "height": 1280
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_10_sept_2026_22_09_45.png",
-      "width": 1280,
-      "height": 782
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_10_sept_2026_22_35_51.png",
-      "width": 1254,
-      "height": 1254
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_10_sept_2026_22_38_35.png",
-      "width": 1024,
-      "height": 1280
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_10_sept_2026_22_42_15.png",
-      "width": 1071,
-      "height": 1280
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_10_sept_2026_22_50_22.png",
-      "width": 1024,
-      "height": 1280
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_11_sept_2026_22_04_46.png",
-      "width": 960,
-      "height": 1280
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_11_sept_2026_22_07_20.png",
-      "width": 1100,
-      "height": 1280
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_11_sept_2026_22_13_20.png",
-      "width": 1280,
-      "height": 968
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_11_sept_2026_22_15_13.png",
-      "width": 853,
-      "height": 1280
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_19_sept_2026_11_00_50.png",
-      "width": 1280,
-      "height": 1169
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_19_sept_2026_11_04_45.png",
-      "width": 853,
-      "height": 1280
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_19_sept_2026_11_10_24.png",
-      "width": 1064,
-      "height": 1280
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_19_sept_2026_11_15_58.png",
-      "width": 853,
-      "height": 1280
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_19_sept_2026_11_21_15.png",
-      "width": 853,
-      "height": 1280
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_19_sept_2026_11_29_36.png",
-      "width": 1280,
-      "height": 1072
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_24_sept_2026_11_08_41.png",
-      "width": 1280,
-      "height": 853
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_5_sept_2026_21_40_45.png",
-      "width": 1042,
-      "height": 1280
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_5_sept_2026_21_43_42.png",
-      "width": 1022,
-      "height": 1280
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_5_sept_2026_22_03_54.png",
-      "width": 1280,
-      "height": 853
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_5_sept_2026_22_39_37.png",
-      "width": 1280,
-      "height": 890
-    },
-    {
-      "path": "assets/print_templates/chatgpt_image_5_sept_2026_22_59_11.png",
-      "width": 1150,
-      "height": 1280
-    },
-    {
-      "path": "assets/print_templates/chibi-feenjunge_als_malvorlage_daumen_hoch.png",
-      "width": 1199,
-      "height": 1312
-    },
-    {
-      "path": "assets/print_templates/chibi-herzfee_mit_fro_hlich_geschlossenen_augen.png",
-      "width": 1247,
-      "height": 1261
-    },
-    {
-      "path": "assets/print_templates/chibi-schmetterlingsfee_zum_ausmalen.png",
-      "width": 1254,
-      "height": 1254
-    },
-    {
-      "path": "assets/print_templates/d34f3a4d-6512-4418-81ee-62b9a899594d.png",
-      "width": 1254,
-      "height": 1254
-    },
-    {
-      "path": "assets/print_templates/da68d204-2d9d-411f-b112-5f03f1961b2b.png",
-      "width": 1280,
-      "height": 1173
-    },
-    {
-      "path": "assets/print_templates/elian_mit_fro_hlich_geschlossenen_augen.png",
-      "width": 1332,
-      "height": 1181
-    },
-    {
-      "path": "assets/print_templates/feen-malvorlage_mit_zuckerwatte_und_flu_geln.png",
-      "width": 1254,
-      "height": 1254
-    },
-    {
-      "path": "assets/print_templates/fu_nf_fliegende_drachen_zum_ausmalen.png",
-      "width": 1672,
-      "height": 941
-    },
-    {
-      "path": "assets/print_templates/ma_rchenfee_mit_blu_tenhaarreif.png",
-      "width": 1199,
-      "height": 1312
-    },
-    {
-      "path": "assets/print_templates/mutmacher-malbild_mit_offenen_augen.png",
-      "width": 1199,
-      "height": 1312
-    },
-    {
-      "path": "assets/print_templates/schlafende_sternenfee_auf_der_mondsichel.png",
-      "width": 1199,
-      "height": 1312
-    },
-    {
-      "path": "assets/print_templates/schmetterlingsfee_mit_fro_hlichen_augenbrauen.png",
-      "width": 1122,
-      "height": 1402
-    },
-    {
-      "path": "assets/print_templates/unterwasserfee_mit_bettafisch_zum_ausmalen.png",
-      "width": 1199,
-      "height": 1312
-    },
-    {
-      "path": "assets/print_templates/wasserfee_vereinfacht.png",
-      "width": 1024,
-      "height": 1280
-    },
-    {
-      "path": "assets/print_templates/winkende_chibi-lichtfee_mit_schmetterlingsflu_geln.png",
-      "width": 1122,
-      "height": 1402
-    }
-  ],
+  "print_templates": [],
   "puzzle_images": [
     {
       "path": "assets/puzzle_images/09f9da2d-69c2-400b-936c-cb621277dc74.png",
@@ -805,39 +279,9 @@
       "height": 1254
     },
     {
-      "path": "assets/puzzle_images/233c320c-4dd9-4fb3-8c34-af15942026cb.png",
-      "width": 1200,
-      "height": 1003
-    },
-    {
-      "path": "assets/puzzle_images/23907050-b1b0-48dd-a31b-c88fd66dd0ac.png",
-      "width": 1200,
-      "height": 1095
-    },
-    {
-      "path": "assets/puzzle_images/29b02f1a-295b-4e77-8c33-07e259324e99.png",
-      "width": 1024,
-      "height": 1536
-    },
-    {
       "path": "assets/puzzle_images/2_adventpuzzle.png",
       "width": 1254,
       "height": 1254
-    },
-    {
-      "path": "assets/puzzle_images/2bc41579-5cad-4e43-b584-585e93f4c5a2.png",
-      "width": 960,
-      "height": 1200
-    },
-    {
-      "path": "assets/puzzle_images/2c7eb293-95f3-4699-9317-5b38c669163b.png",
-      "width": 960,
-      "height": 1200
-    },
-    {
-      "path": "assets/puzzle_images/2e4f43e3-741e-45aa-b904-9325c0131fa8.png",
-      "width": 853,
-      "height": 1280
     },
     {
       "path": "assets/puzzle_images/32d0b347-6fb5-49f2-a8f6-ae940686d834.png",
@@ -870,63 +314,13 @@
       "height": 941
     },
     {
-      "path": "assets/puzzle_images/5654ad77_36c1_4d7b_a25a_19f9ed23f2a8.png",
-      "width": 1536,
-      "height": 1024
-    },
-    {
       "path": "assets/puzzle_images/5750fa33-e2de-4f1f-825b-bb4210e45989.png",
       "width": 960,
       "height": 1200
     },
     {
-      "path": "assets/puzzle_images/5e84dbf6-362a-45d3-aa6d-26f23601090a.png",
-      "width": 1024,
-      "height": 1536
-    },
-    {
-      "path": "assets/puzzle_images/5edc5c99-68a0-4b6c-984f-89aa7631abb0.png",
-      "width": 960,
-      "height": 1200
-    },
-    {
-      "path": "assets/puzzle_images/5f1c0ad0-68da-467f-aa23-d8dc359a41b5.png",
-      "width": 1536,
-      "height": 1024
-    },
-    {
-      "path": "assets/puzzle_images/648c4d0d-70a0-4521-a930-59c802a34da0.png",
-      "width": 1200,
-      "height": 1095
-    },
-    {
       "path": "assets/puzzle_images/7015e787-cf6c-4ce9-85b6-d11fb335b7dc.png",
       "width": 960,
-      "height": 1200
-    },
-    {
-      "path": "assets/puzzle_images/71e8d353-647e-48d2-8fda-d30b0fe1c7ae.png",
-      "width": 960,
-      "height": 1200
-    },
-    {
-      "path": "assets/puzzle_images/75cb9b01-b259-4b3d-8d65-fd8cab2c98da.png",
-      "width": 1312,
-      "height": 1199
-    },
-    {
-      "path": "assets/puzzle_images/7a8e54bf-337c-46c4-a1a1-f0b236b83cc3.png",
-      "width": 1200,
-      "height": 1095
-    },
-    {
-      "path": "assets/puzzle_images/7c33e133-ce4f-4bb0-bcd3-1257cdd23ce6.png",
-      "width": 1312,
-      "height": 1199
-    },
-    {
-      "path": "assets/puzzle_images/7ff08153-2c3e-465e-814f-df41d674f49e.png",
-      "width": 1200,
       "height": 1200
     },
     {
@@ -938,11 +332,6 @@
       "path": "assets/puzzle_images/80aa544f-80ce-45d5-959d-abcc2c676999.png",
       "width": 960,
       "height": 1200
-    },
-    {
-      "path": "assets/puzzle_images/9310d3ff-0e9a-41ec-90f9-e00c5c364f74.png",
-      "width": 1200,
-      "height": 1004
     },
     {
       "path": "assets/puzzle_images/97d9993f-ad12-4832-8cb0-64d1ccce8c3f.png",
@@ -960,16 +349,6 @@
       "height": 1200
     },
     {
-      "path": "assets/puzzle_images/aa99f016-7770-46db-be86-679df97ebec4.png",
-      "width": 1169,
-      "height": 1280
-    },
-    {
-      "path": "assets/puzzle_images/ad74ed40-6a45-47e3-b14e-fb82bb6fe88b.png",
-      "width": 960,
-      "height": 1200
-    },
-    {
       "path": "assets/puzzle_images/aee92dff-fb5b-4081-b1b5-48f13cd231b0.png",
       "width": 1200,
       "height": 1005
@@ -980,49 +359,9 @@
       "height": 1200
     },
     {
-      "path": "assets/puzzle_images/blonder_junge_vor_warmer_holzwand.png",
-      "width": 1535,
-      "height": 1024
-    },
-    {
-      "path": "assets/puzzle_images/bruder_basteln_im_warmen_herbstlicht.png",
-      "width": 1199,
-      "height": 1312
-    },
-    {
       "path": "assets/puzzle_images/brueder_entdecken_lustige_fensterzeichnungen.png",
       "width": 1169,
       "height": 1280
-    },
-    {
-      "path": "assets/puzzle_images/bruederliche_herbstwanderung_im_zauberwald.png",
-      "width": 1280,
-      "height": 853
-    },
-    {
-      "path": "assets/puzzle_images/casian_und_elains_erste_wintersicht.png",
-      "width": 1189,
-      "height": 1323
-    },
-    {
-      "path": "assets/puzzle_images/cbd864e1-46a2-48c2-9ed0-1ed405a4f425.png",
-      "width": 853,
-      "height": 1280
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt-bild_26_sept_2026_23_57_46.png",
-      "width": 1200,
-      "height": 1004
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt-bild_27_sept_2026_00_35_51.png",
-      "width": 1200,
-      "height": 1006
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt-bild_27_sept_2026_12_50_43.png",
-      "width": 1200,
-      "height": 1005
     },
     {
       "path": "assets/puzzle_images/chatgpt-bild_30_sept_2026_23_03_37.png",
@@ -1030,134 +369,9 @@
       "height": 1095
     },
     {
-      "path": "assets/puzzle_images/chatgpt_image_11_sept_2026_23_09_14.png",
-      "width": 1200,
-      "height": 1095
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_11_sept_2026_23_18_29.png",
-      "width": 999,
-      "height": 1200
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_11_sept_2026_23_25_32.png",
-      "width": 1200,
-      "height": 1095
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_11_sept_2026_23_34_28.png",
-      "width": 1200,
-      "height": 1004
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_11_sept_2026_23_40_15.png",
-      "width": 1200,
-      "height": 1004
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_11_sept_2026_23_48_10.png",
-      "width": 1200,
-      "height": 1005
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_11_sept_2026_23_57_42.png",
-      "width": 1200,
-      "height": 1095
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_12_sept_2026_00_00_35.png",
-      "width": 1200,
-      "height": 1200
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_12_sept_2026_00_20_57.png",
-      "width": 999,
-      "height": 1200
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_13_sept_2026_20_50_30.png",
-      "width": 1200,
-      "height": 1095
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_13_sept_2026_21_09_00.png",
-      "width": 960,
-      "height": 1200
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_13_sept_2026_21_13_24.png",
-      "width": 799,
-      "height": 1200
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_13_sept_2026_21_21_30.png",
-      "width": 997,
-      "height": 1200
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_14_sept_2026_20_51_13.png",
-      "width": 960,
-      "height": 1200
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_15_sept_2026_14_57_20.png",
-      "width": 853,
-      "height": 1280
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_18_sept_2026_09_18_36.png",
-      "width": 1200,
-      "height": 1200
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_18_sept_2026_09_28_41.png",
-      "width": 1200,
-      "height": 1200
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_18_sept_2026_09_38_35.png",
-      "width": 960,
-      "height": 1200
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_18_sept_2026_09_48_23.png",
-      "width": 806,
-      "height": 1200
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_18_sept_2026_09_58_14.png",
-      "width": 1200,
-      "height": 1095
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_18_sept_2026_10_03_22.png",
-      "width": 1200,
-      "height": 1004
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_18_sept_2026_10_26_05.png",
-      "width": 999,
-      "height": 1200
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_18_sept_2026_10_39_04.png",
-      "width": 1200,
-      "height": 1095
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_24_sept_2026_09_34_55.png",
-      "width": 1200,
-      "height": 1095
-    },
-    {
       "path": "assets/puzzle_images/chatgpt_image_24_sept_2026_09_38_38.png",
       "width": 1200,
       "height": 1200
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_24_sept_2026_09_42_48.png",
-      "width": 1200,
-      "height": 1095
     },
     {
       "path": "assets/puzzle_images/chatgpt_image_24_sept_2026_09_49_00.png",
@@ -1170,16 +384,6 @@
       "height": 1095
     },
     {
-      "path": "assets/puzzle_images/chatgpt_image_24_sept_2026_09_59_38.png",
-      "width": 1200,
-      "height": 1095
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_24_sept_2026_10_06_10.png",
-      "width": 999,
-      "height": 1200
-    },
-    {
       "path": "assets/puzzle_images/chatgpt_image_24_sept_2026_10_10_13.png",
       "width": 1200,
       "height": 1200
@@ -1190,47 +394,7 @@
       "height": 1004
     },
     {
-      "path": "assets/puzzle_images/chatgpt_image_24_sept_2026_10_27_54.png",
-      "width": 1200,
-      "height": 1004
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_24_sept_2026_10_34_33.png",
-      "width": 1200,
-      "height": 1004
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_24_sept_2026_10_38_54.png",
-      "width": 1200,
-      "height": 1095
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_24_sept_2026_10_53_20.png",
-      "width": 1200,
-      "height": 1004
-    },
-    {
       "path": "assets/puzzle_images/chatgpt_image_24_sept_2026_11_00_48.png",
-      "width": 1200,
-      "height": 1095
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_24_sept_2026_11_05_40.png",
-      "width": 1280,
-      "height": 853
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_24_sept_2026_11_26_55.png",
-      "width": 1200,
-      "height": 1004
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_5_sept_2026_23_55_24.png",
-      "width": 1280,
-      "height": 1169
-    },
-    {
-      "path": "assets/puzzle_images/chatgpt_image_6_sept_2026_00_06_26.png",
       "width": 1200,
       "height": 1095
     },
@@ -1238,16 +402,6 @@
       "path": "assets/puzzle_images/d2d1032d-296b-4bf1-bea4-de7c2585535d.png",
       "width": 1200,
       "height": 799
-    },
-    {
-      "path": "assets/puzzle_images/d48ff0b9-983c-4f75-b712-cf1d79fe3ac4.png",
-      "width": 1200,
-      "height": 1200
-    },
-    {
-      "path": "assets/puzzle_images/e789a772-cb9a-4183-94d9-b37577bce227.png",
-      "width": 1280,
-      "height": 1169
     },
     {
       "path": "assets/puzzle_images/eisfee_auf_dem_funkelnden_frostsee.png",
@@ -1260,44 +414,14 @@
       "height": 1024
     },
     {
-      "path": "assets/puzzle_images/fee_mit_ahornblatt_auf_der_nase.png",
-      "width": 1024,
-      "height": 1536
-    },
-    {
-      "path": "assets/puzzle_images/fee_mit_ros_goldenen_herzfluegeln_im_weihnachtlichen_atelier.png",
-      "width": 1312,
-      "height": 1199
-    },
-    {
-      "path": "assets/puzzle_images/feen_bestaunen_das_feuerwerk_im_schnee.png",
-      "width": 1670,
-      "height": 942
-    },
-    {
-      "path": "assets/puzzle_images/feen_geleiten_schmetterlinge_ins_gewaechshaus.png",
-      "width": 1280,
-      "height": 853
-    },
-    {
       "path": "assets/puzzle_images/feenbrueder_im_herbstlaub.png",
       "width": 1280,
       "height": 853
     },
     {
-      "path": "assets/puzzle_images/feenjunge_zeichnet_bruedergesichter_ins_beschlagene_fenster.png",
-      "width": 1169,
-      "height": 1280
-    },
-    {
       "path": "assets/puzzle_images/feenkunstlerin_und_phonix_im_herbstwald.png",
       "width": 1536,
       "height": 1024
-    },
-    {
-      "path": "assets/puzzle_images/feenmusiker_im_verschneiten_weihnachtszauber.png",
-      "width": 1025,
-      "height": 1534
     },
     {
       "path": "assets/puzzle_images/froehliche_schlittenfahrt_im_wintermorgenrot.png",
@@ -1310,16 +434,6 @@
       "height": 1024
     },
     {
-      "path": "assets/puzzle_images/fuenf_feen_im_rosigen_eiszauber.png",
-      "width": 1670,
-      "height": 942
-    },
-    {
-      "path": "assets/puzzle_images/geflugelte_krieger_im_herbstregen.png",
-      "width": 1024,
-      "height": 1536
-    },
-    {
       "path": "assets/puzzle_images/geiger_am_fenster_mit_zwei_stiefeln.png",
       "width": 1536,
       "height": 1024
@@ -1330,74 +444,9 @@
       "height": 1199
     },
     {
-      "path": "assets/puzzle_images/herbstliche_buecherfee_mit_zwei_eichhoernchen.png",
-      "width": 1280,
-      "height": 1169
-    },
-    {
       "path": "assets/puzzle_images/herbstliche_teestunde_im_kristallpavillon.png",
       "width": 1536,
       "height": 1024
-    },
-    {
-      "path": "assets/puzzle_images/herbsttee_im_feenatelier_mit_schwarzer_katze.png",
-      "width": 1280,
-      "height": 1071
-    },
-    {
-      "path": "assets/puzzle_images/herbstzauber_mit_drei_fluegelwesen.png",
-      "width": 1280,
-      "height": 853
-    },
-    {
-      "path": "assets/puzzle_images/img_1875.jpg",
-      "width": 784,
-      "height": 1168
-    },
-    {
-      "path": "assets/puzzle_images/img_1876.jpg",
-      "width": 784,
-      "height": 1168
-    },
-    {
-      "path": "assets/puzzle_images/img_1878.jpg",
-      "width": 784,
-      "height": 1168
-    },
-    {
-      "path": "assets/puzzle_images/img_1879.jpg",
-      "width": 784,
-      "height": 1168
-    },
-    {
-      "path": "assets/puzzle_images/img_1880.jpg",
-      "width": 832,
-      "height": 1248
-    },
-    {
-      "path": "assets/puzzle_images/img_1881.jpg",
-      "width": 832,
-      "height": 1248
-    },
-    {
-      "path": "assets/puzzle_images/img_1951.jpg",
-      "width": 861,
-      "height": 1280
-    },
-    {
-      "path": "assets/puzzle_images/kastanienbraune_rosalia_und_die_schlafende_hummel.png",
-      "width": 1280,
-      "height": 853
-    },
-    {
-      "path": "assets/puzzle_images/kristallfee_am_gefrorenen_see.png",
-      "width": 1024,
-      "height": 1535
-    },
-    {
-      "path": "assets/puzzle_images/kristallfee_in_der_winterlichen_schmuckwerkstatt.png",
-      "width": 1132,
-      "height": 1389
     },
     {
       "path": "assets/puzzle_images/kristallfee_mit_schwebendem_ahornkristall.png",
@@ -1410,11 +459,6 @@
       "height": 1254
     },
     {
-      "path": "assets/puzzle_images/leuchtende_fee_im_verschneiten_zauberwald.png",
-      "width": 1199,
-      "height": 1312
-    },
-    {
       "path": "assets/puzzle_images/lichtfee_begleitet_tiere_auf_einem_waldweg.png",
       "width": 1169,
       "height": 1280
@@ -1425,24 +469,9 @@
       "height": 1024
     },
     {
-      "path": "assets/puzzle_images/lilia_tanzt_im_herbstregen.png",
-      "width": 1536,
-      "height": 1024
-    },
-    {
-      "path": "assets/puzzle_images/maerchenhafte_schneiderin_im_winteratelier.png",
-      "width": 1254,
-      "height": 1254
-    },
-    {
       "path": "assets/puzzle_images/magischer_iglu-bau_im_winterglanz.png",
       "width": 1536,
       "height": 1024
-    },
-    {
-      "path": "assets/puzzle_images/malerfee_malt_das_goldene_herbstfeld.png",
-      "width": 1280,
-      "height": 853
     },
     {
       "path": "assets/puzzle_images/musikalische_freude_mit_goldenen_flugeln.png",
@@ -1450,49 +479,9 @@
       "height": 1312
     },
     {
-      "path": "assets/puzzle_images/nussknackerfee_im_winterballsaal.png",
-      "width": 1024,
-      "height": 1536
-    },
-    {
-      "path": "assets/puzzle_images/rosalia_schutzt_die_letzten_rosen_im_frost.png",
-      "width": 1536,
-      "height": 1024
-    },
-    {
-      "path": "assets/puzzle_images/schmetterlingsfreundschaft_im_herbstwald.png",
-      "width": 1280,
-      "height": 853
-    },
-    {
-      "path": "assets/puzzle_images/schneefee_und_junge_im_winterzauber.png",
-      "width": 1254,
-      "height": 1254
-    },
-    {
-      "path": "assets/puzzle_images/silberhaariger_schneefluegel_im_schnee.png",
-      "width": 1199,
-      "height": 1312
-    },
-    {
-      "path": "assets/puzzle_images/silvester_zwei_feen_mit_feuerwerk.png",
-      "width": 1672,
-      "height": 941
-    },
-    {
-      "path": "assets/puzzle_images/sternenfee_im_verschneiten_zauberwald.png",
-      "width": 1199,
-      "height": 1312
-    },
-    {
       "path": "assets/puzzle_images/sternenfeen_im_goldenen_herbstwind.png",
       "width": 1280,
       "height": 720
-    },
-    {
-      "path": "assets/puzzle_images/vier_feen_beim_herbstpicknick.png",
-      "width": 1280,
-      "height": 853
     },
     {
       "path": "assets/puzzle_images/wasserfee_mit_schwebenden_herbstblaettern.png",
@@ -1505,54 +494,9 @@
       "height": 1254
     },
     {
-      "path": "assets/puzzle_images/winterfeen_am_gefrorenen_see.png",
-      "width": 1671,
-      "height": 941
-    },
-    {
-      "path": "assets/puzzle_images/winterfeen_im_magischen_schneelicht.png",
-      "width": 1199,
-      "height": 1312
-    },
-    {
-      "path": "assets/puzzle_images/winterliche_freude_unter_dem_tannenbaum.png",
-      "width": 1536,
-      "height": 1024
-    },
-    {
-      "path": "assets/puzzle_images/winterliche_schneemannszene_im_zauberwald.png",
-      "width": 1254,
-      "height": 1254
-    },
-    {
-      "path": "assets/puzzle_images/winterlicher_feen-kranzworkshop.png",
-      "width": 1672,
-      "height": 941
-    },
-    {
-      "path": "assets/puzzle_images/winterlicher_feenmusiker_am_kamin.png",
-      "width": 1536,
-      "height": 1024
-    },
-    {
       "path": "assets/puzzle_images/winterliches_dorf_mit_festlichem_dirigenten.png",
       "width": 1199,
       "height": 1312
-    },
-    {
-      "path": "assets/puzzle_images/wintermaerchen_mit_goldenen_fluegeln.png",
-      "width": 1312,
-      "height": 1199
-    },
-    {
-      "path": "assets/puzzle_images/zuckerfee_macht_zuckerstange.png",
-      "width": 1254,
-      "height": 1254
-    },
-    {
-      "path": "assets/puzzle_images/zuckerfee_mit_rosafarbenen_augen.png",
-      "width": 1280,
-      "height": 853
     },
     {
       "path": "assets/puzzle_images/zuckerfeen_in_der_winterlichen_backstube.png",
